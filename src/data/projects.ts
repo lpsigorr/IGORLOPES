@@ -12,6 +12,7 @@ export type Block =
   | { type: "screens"; layout: "one" | "two" | "three" | "pair"; items: Screen[]; caption?: L }
   | { type: "films"; items: Video[]; caption?: L }
   | { type: "youtube"; id: string; title: L; ar?: number; caption?: L } // a YouTube video played on the page
+  | { type: "game"; src: string; poster: Img; ar?: number; controls?: L; caption?: L } // a web game, loaded only when the visitor presses Play
   | { type: "colors"; items: { name: L; hex: string }[] }
   | { type: "specimen"; text: string; font: "star"; color?: string }
   | { type: "quote"; text: string }
@@ -340,6 +341,47 @@ export const projects: Project[] = [
       ] },
     ],
     end: { en: "A working machine, ready to play.", fr: "Une machine qui fonctionne, prête à jouer.", nl: "Een werkende machine, klaar om te spelen." },
+  },
+  {
+    slug: "dead-woods",
+    name: "Dead Woods",
+    kind: "case",
+    where: { en: "A zombie platformer you can play in the browser.", fr: "Un jeu de plateforme avec des zombies, jouable dans le navigateur.", nl: "Een platformgame met zombies, speelbaar in de browser." },
+    roles: { en: "Game design, direction, Godot", fr: "Game design, direction, Godot", nl: "Gamedesign, regie, Godot" },
+    cover: i("deadwoods/cover.webp", { en: "The survivor shooting as zombies close in, in the misty forest", fr: "Le survivant tire alors que des zombies approchent, dans la forêt brumeuse", nl: "De overlevende schiet terwijl zombies naderen, in het mistige bos" }),
+    preview: { video: "deadwoods/loop.mp4", image: "deadwoods/cover.webp" },
+    hero: { video: "deadwoods/loop.mp4", poster: "deadwoods/loop-poster.webp" },
+    tag: { en: "Browser game, made in Godot", fr: "Jeu pour navigateur, réalisé avec Godot", nl: "Browsergame, gemaakt in Godot" },
+    year: "2026",
+    place: BRUSSELS,
+    credits: [
+      { role: { en: "Concept and game design", fr: "Concept et game design", nl: "Concept en gamedesign" } },
+      { role: { en: "Direction: art, levels and game feel", fr: "Direction : graphismes, niveaux et sensations de jeu", nl: "Regie: beeld, levels en speelgevoel" } },
+      { role: { en: "Code and pixel art, AI-directed", fr: "Code et pixel art, dirigés avec l'IA", nl: "Code en pixel art, geregisseerd met AI" } },
+      { role: { en: "Web version", fr: "Version web", nl: "Webversie" } },
+    ],
+    blocks: [
+      { type: "lead",
+        line: { en: "Three levels. Three lives. Don't get bitten.", fr: "Trois niveaux. Trois vies. Ne vous faites pas mordre.", nl: "Drie levels. Drie levens. Laat je niet bijten." },
+        text: { en: "A side-scrolling zombie game, from the forest floor up into the treetops and down into an old bunker. Run, jump and shoot your way to the end, find the supply cans, and maybe the vault opens.", fr: "Un jeu de zombies à défilement horizontal, du sol de la forêt jusqu'à la cime des arbres, puis dans un vieux bunker. Courez, sautez et tirez jusqu'à la sortie, trouvez les boîtes de ravitaillement, et le coffre s'ouvrira peut-être.", nl: "Een zijwaarts scrollende zombiegame, van de bosbodem tot in de boomtoppen en diep in een oude bunker. Ren, spring en schiet je een weg naar het einde, vind de voorraadblikken en misschien gaat de kluis open." } },
+      { type: "game", src: "/play/dead-woods/index.html",
+        poster: i("deadwoods/title.webp", { en: "The Dead Woods title screen", fr: "L'écran titre de Dead Woods", nl: "Het titelscherm van Dead Woods" }),
+        controls: { en: "Arrow keys to move, Space to jump (hold it to jump higher), J or click to shoot, Esc to pause.", fr: "Flèches pour bouger, Espace pour sauter (maintenez pour sauter plus haut), J ou clic pour tirer, Échap pour la pause.", nl: "Pijltjes om te bewegen, spatie om te springen (ingedrukt houden springt hoger), J of klikken om te schieten, Esc om te pauzeren." } },
+      { type: "points", items: [
+        { title: { en: "The idea", fr: "L'idée", nl: "Het idee" }, text: { en: "A short, tight zombie game: from start to finish with three lives, dodging and shooting, in a misty pixel-art forest.", fr: "Un jeu de zombies court et nerveux : du début à la fin avec trois vies, en esquivant et en tirant, dans une forêt brumeuse en pixel art.", nl: "Een korte, strakke zombiegame: van begin tot einde met drie levens, ontwijken en schieten, in een mistig pixelartbos." } },
+        { title: { en: "How it was made", fr: "Comment il a été fait", nl: "Hoe het gemaakt is" }, text: { en: "Igor wrote the game design and directed the art, the levels and the feel. The code and the pixel art were made with AI, in Godot.", fr: "Igor a écrit le game design et dirigé les graphismes, les niveaux et les sensations de jeu. Le code et le pixel art ont été réalisés avec l'IA, dans Godot.", nl: "Igor schreef het gamedesign en regisseerde het beeld, de levels en het speelgevoel. De code en de pixel art werden met AI gemaakt, in Godot." } },
+        { title: { en: "The result", fr: "Le résultat", nl: "Het resultaat" }, text: { en: "Three worlds, two kinds of zombie, nine supply cans and a secret ending, playable right here in the browser.", fr: "Trois mondes, deux types de zombies, neuf boîtes de ravitaillement et une fin secrète, jouable ici, dans le navigateur.", nl: "Drie werelden, twee soorten zombies, negen voorraadblikken en een geheim einde, hier te spelen in de browser." } },
+      ] },
+      { type: "images", layout: "wide", items: [ i("deadwoods/cover.webp", { en: "The woods: the survivor shooting as two zombies close in", fr: "La forêt : le survivant tire alors que deux zombies approchent", nl: "Het bos: de overlevende schiet terwijl twee zombies naderen" }) ] },
+      { type: "images", layout: "two", items: [
+        i("deadwoods/treetops.webp", { en: "The treetops: jumping between log platforms", fr: "La cime des arbres : sauter d'une plateforme à l'autre", nl: "De boomtoppen: springen tussen houten platforms" }),
+        i("deadwoods/bunker.webp", { en: "The bunker: a runner charges past the spikes", fr: "Le bunker : un coureur fonce entre les piques", nl: "De bunker: een sprinter stormt langs de pinnen" }),
+      ], caption: { en: "From the forest floor to the treetops, then down into the bunker.", fr: "Du sol de la forêt à la cime des arbres, puis dans le bunker.", nl: "Van de bosbodem naar de boomtoppen, en dan de bunker in." } },
+      { type: "images", layout: "wide", items: [ i("deadwoods/cast.webp", { en: "The survivor facing five walkers and a runner", fr: "Le survivant face à cinq zombies lents et un sprinteur", nl: "De overlevende tegenover vijf trage zombies en een sprinter" }) ],
+        caption: { en: "The survivor, five walkers and the runner.", fr: "Le survivant, cinq zombies lents et le sprinteur.", nl: "De overlevende, vijf trage zombies en de sprinter." } },
+    ],
+    end: { en: "Find all nine cans.", fr: "Trouvez les neuf boîtes.", nl: "Vind alle negen blikken." },
+    footnote: { en: "Zombie models and interface elements adapted from free asset packs. Font: Pixelify Sans.", fr: "Modèles de zombies et éléments d'interface adaptés de packs de ressources gratuits. Police : Pixelify Sans.", nl: "Zombiemodellen en interface-elementen aangepast uit gratis assetpacks. Lettertype: Pixelify Sans." },
   },
   {
     slug: "world-without-bees",

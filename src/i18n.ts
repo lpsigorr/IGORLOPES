@@ -101,6 +101,10 @@ const ui = {
   "case.next": { en: "Next project", fr: "Projet suivant", nl: "Volgend project" },
   "case.visit": { en: "Visit the site", fr: "Voir le site", nl: "Bekijk de website" },
   "case.watch": { en: "Watch the film", fr: "Voir le film", nl: "Bekijk de film" },
+  "game.play": { en: "Play", fr: "Jouer", nl: "Spelen" },
+  "game.full": { en: "Full screen", fr: "Plein écran", nl: "Volledig scherm" },
+  "game.tab": { en: "Open in its own tab", fr: "Ouvrir dans un onglet", nl: "Openen in een nieuw tabblad" },
+  "game.desktop": { en: "Made for a keyboard: play it on a computer.", fr: "Pensé pour le clavier : à jouer sur ordinateur.", nl: "Gemaakt voor een toetsenbord: speel het op een computer." },
 
   "contact.title": { en: "Send a brief", fr: "Envoyer un brief", nl: "Stuur een briefing" },
   "contact.or": { en: "Or write directly to", fr: "Ou écrivez directement à", nl: "Of mail rechtstreeks naar" },

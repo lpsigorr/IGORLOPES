@@ -135,6 +135,27 @@ const share = (ar: number, sum: number) => `(max-width: 699px) 100vw, ${Math.max
           </section>
         );
       }
+      if (b.type === "game") {
+        const ar = b.ar ?? 16 / 9;
+        // nothing heavy loads until the visitor presses Play
+        return (
+          <section class="case__films game" style={`--sum:${ar.toFixed(4)};--n:1`} data-reveal>
+            <div class="game__stage" style={`--ar:${ar.toFixed(4)}`} data-game={url(b.src)} data-title={p.name}>
+              <Pic class="game__poster" src={b.poster.src} alt={tx(b.poster.alt, lang)} sizes="(max-width: 699px) 100vw, 86vw" />
+              <button class="game__play" type="button"><span>{t(lang, "game.play")}</span></button>
+              <p class="game__desktop">{t(lang, "game.desktop")}</p>
+            </div>
+            <div class="game__bar">
+              {b.controls && <p class="case__cap game__controls">{tx(b.controls, lang)}</p>}
+              <p class="game__tools">
+                <button class="game__full" type="button" hidden>{t(lang, "game.full")}</button>
+                <a href={url(b.src)} target="_blank" rel="noopener">{t(lang, "game.tab")}</a>
+              </p>
+            </div>
+            {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
+          </section>
+        );
+      }
       if (b.type === "screens") return (
         <section class:list={["shots", `shots--${b.layout}`]}>
           <div class="shots__grid">
@@ -185,3 +206,32 @@ const share = (ar: number, sum: number) => `(max-width: 699px) 100vw, ${Math.max
     <span class="next__name" data-widen="self">{next.name}</span>
   </a>
 </article>
+
+<script>
+  // Web games (see the "game" block): the game only loads when the visitor presses Play.
+  // Phones and tablets get a note instead, since the games need a keyboard.
+  const touchOnly = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  document.querySelectorAll<HTMLElement>(".game").forEach((block) => {
+    const stage = block.querySelector<HTMLElement>(".game__stage")!;
+    const play = block.querySelector<HTMLButtonElement>(".game__play")!;
+    const full = block.querySelector<HTMLButtonElement>(".game__full")!;
+    if (touchOnly) { block.classList.add("is-touch"); return; }
+    play.addEventListener("click", () => {
+      const frame = document.createElement("iframe");
+      frame.className = "game__frame";
+      frame.src = stage.dataset.game!;
+      frame.title = stage.dataset.title || "Game";
+      frame.allow = "fullscreen; autoplay; gamepad";
+      frame.addEventListener("load", () => frame.focus());
+      // the site's own cursor can't follow the mouse inside the game: hide it there
+      frame.addEventListener("pointerenter", () => document.querySelector(".cur")?.classList.remove("is-on"));
+      stage.append(frame);
+      block.classList.add("is-playing");
+      full.hidden = false;
+      frame.focus();
+    }, { once: true });
+    full.addEventListener("click", () => {
+      stage.requestFullscreen?.().then(() => stage.querySelector("iframe")?.focus()).catch(() => {});
+    });
+  });
+</script>

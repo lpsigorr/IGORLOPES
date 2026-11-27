@@ -267,6 +267,32 @@ html[data-theme="dark"] .top { color: var(--cream); }
 .films { display: flex; align-items: flex-start; gap: var(--gap); }
 .films .yt { flex: var(--ar) 1 0; min-width: 0; width: 100%; height: auto; aspect-ratio: var(--ar); border: 0; display: block; background: #000; }
 .films video { flex: var(--ar) 1 0; min-width: 0; width: 100%; height: auto; aspect-ratio: var(--ar); background: var(--ink); }
+
+/* ---------- a playable web game ----------
+   The poster and the Play button hold the game's place; the game loads in a frame on Play.
+   Pixel art is only ever scaled with hard pixels. */
+.game__stage { position: relative; width: 100%; aspect-ratio: var(--ar); background: #0d1a1f; overflow: hidden; }
+.game__stage:fullscreen { aspect-ratio: auto; width: 100%; height: 100%; }
+.game__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.game__play { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .7em;
+  padding: .55em 1.5em .6em 1.25em; border-radius: 999px; background: var(--accent); color: var(--cream);
+  font-family: var(--display); font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2.8rem); line-height: 1;
+  box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .7); transition: font-stretch .5s var(--ease), background-color .3s var(--ease), transform .5s var(--ease); }
+.game__play::before { content: ""; width: 0; height: 0; border-style: solid; border-width: .38em 0 .38em .62em; border-color: transparent transparent transparent currentColor; }
+.game__play:hover, .game__play:focus-visible { font-stretch: 82%; background: var(--accent-deep); }
+.game__play:active { transform: translate(-50%, -50%) scale(.97); }
+.game__play:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.game__desktop { display: none; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: max-content; max-width: 88%;
+  padding: .45rem .9rem; border-radius: 999px; background: rgba(43, 48, 58, .7); color: var(--cream); font-size: .9rem; text-align: center; }
+.game__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0d1a1f; }
+.game.is-playing .game__poster, .game.is-playing .game__play { display: none; }
+.game.is-touch .game__play, .game.is-touch .game__tools { display: none; }
+.game.is-touch .game__desktop { display: block; }
+.game__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 2rem; }
+.game__tools { display: flex; gap: 1.4rem; margin-top: 1rem; font-size: .9rem; }
+.game__tools a, .game__tools button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.game__tools a:hover, .game__tools button:hover { text-decoration-thickness: 2px; }
+.reel--dead-woods .reel__media, img[src*="/deadwoods/"], video[data-key="dead-woods"] { image-rendering: pixelated; }
 @media (max-width: 699px) {
   .case__films { max-width: none; }
   .films { flex-direction: column; align-items: center; }
