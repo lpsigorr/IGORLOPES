@@ -211,6 +211,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/ehb-arcade/"/>
   </url>
   <url>
+    <loc>https://www.lpsigorr.com/en/work/dead-woods/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+  </url>
+  <url>
+    <loc>https://www.lpsigorr.com/fr/work/dead-woods/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+  </url>
+  <url>
+    <loc>https://www.lpsigorr.com/nl/work/dead-woods/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/dead-woods/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/dead-woods/"/>
+  </url>
+  <url>
     <loc>https://www.lpsigorr.com/en/work/world-without-bees/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/world-without-bees/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/world-without-bees/"/>
