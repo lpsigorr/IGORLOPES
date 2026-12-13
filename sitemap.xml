@@ -43,25 +43,25 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/"/>
   </url>
   <url>
-    <loc>https://www.lpsigorr.com/en/lab/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/lab/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/lab/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/lab/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/lab/"/>
+    <loc>https://www.lpsigorr.com/en/services/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/services/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/services/"/>
   </url>
   <url>
-    <loc>https://www.lpsigorr.com/fr/lab/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/lab/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/lab/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/lab/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/lab/"/>
+    <loc>https://www.lpsigorr.com/fr/services/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/services/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/services/"/>
   </url>
   <url>
-    <loc>https://www.lpsigorr.com/nl/lab/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/lab/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/lab/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/lab/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/lab/"/>
+    <loc>https://www.lpsigorr.com/nl/services/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/services/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/services/"/>
   </url>
   <url>
     <loc>https://www.lpsigorr.com/en/about/</loc>
@@ -314,47 +314,5 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/tame-impala/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/tame-impala/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/tame-impala/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/en/work/cigusic/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/fr/work/cigusic/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/nl/work/cigusic/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/cigusic/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/cigusic/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/en/work/eregum/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/eregum/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/fr/work/eregum/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/eregum/"/>
-  </url>
-  <url>
-    <loc>https://www.lpsigorr.com/nl/work/eregum/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lpsigorr.com/en/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.lpsigorr.com/fr/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://www.lpsigorr.com/nl/work/eregum/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lpsigorr.com/en/work/eregum/"/>
   </url>
 </urlset>
