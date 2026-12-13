@@ -1,19 +1,101 @@
 ---
+// Work: every case as a frosted glass card that clears in a pixel wave when you reach it,
+// then the Lab (school projects and self-initiated case studies) as two drifting rows.
+// Only facts from projects.ts and i18n.ts.
 import Base from "../../../layouts/Base.astro";
-import WorkRows from "../../../components/WorkRows.astro";
-import Previews from "../../../components/Previews.astro";
-import LabGrid from "../../../components/LabGrid.astro";
-import { langPaths, t } from "../../../i18n";
-import type { Lang } from "../../../config";
+import World from "../../../components/World.astro";
+import Pic from "../../../components/Pic.astro";
+import { cases, lab } from "../../../data/projects";
+import { SITE, media, url, type Lang } from "../../../config";
+import { small, pic } from "../../../media";
+import { langPaths, t, tx } from "../../../i18n";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
+// the size of each card, in the order of the projects
+const sizes = ["xl", "lg", "md", "md", "md", "xl", "lg"];
+// the lab in two rows (the channel last), each card the shape of its cover
+type Item = { slug: string; name: string; kind: string; cover?: { src: string; alt: any }; coverBg?: string; link?: { href: string }; blocks?: unknown; youtube?: boolean };
+const items: Item[] = lab.map((p) => ({ slug: p.slug, name: p.name, kind: p.context ? t(lang, `context.${p.context}` as any) : tx(p.roles, lang), cover: p.cover, coverBg: p.coverBg, link: p.link, blocks: p.blocks }));
+items.push({ slug: "youtube", name: t(lang, "lab.channel"), kind: "YouTube", youtube: true });
+const half = Math.ceil(items.length / 2);
+const rows = [items.slice(0, half), items.slice(half)];
 ---
-<Base lang={lang} path="/work/" title={t(lang, "nav.work")}>
-  <header class="page-head work-head" data-theme="light">
+<Base lang={lang} path="/work/" title={t(lang, "nav.work")} description={t(lang, "work.lead")}>
+  <World />
+  <header class="ph" data-theme="dark">
     <h1>{t(lang, "nav.work")}</h1>
-    <p>{t(lang, "about.short2")}</p>
+    <p>{t(lang, "work.lead")}</p>
+    <span class="ph__n">{t(lang, "work.count", { n: cases.length })}</span>
   </header>
-  <WorkRows lang={lang} />
-  <LabGrid lang={lang} />
-  <Previews lang={lang} slot="after" />
+
+  <section class="bento" data-theme="dark" aria-label={t(lang, "work.title")}>
+    <ul class="bento__grid">
+      {cases.map((p, i) => {
+        const href = url(`/${lang}/work/${p.slug}/`);
+        const cover = p.cover?.src;
+        return (
+          <li class={`card card--${sizes[i] || "md"}`} data-card data-src={cover ? media(cover) : undefined}>
+            <a href={href} data-load data-load-img={cover ? media(cover) : undefined} data-load-name={p.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${p.name}`}>
+              <span class="card__media">
+                {cover && <span class="card__blur" style={`background-image:url(${small(cover)})`}></span>}
+                <span class="card__frame">
+                  <span class="card__pic" style={`--ar:${cover ? pic(cover).ar.toFixed(3) : "1.6"}`}>
+                    {cover && <Pic class="card__img" src={cover} alt={tx(p.cover!.alt, lang)} sizes={sizes[i] === "md" ? "(max-width: 699px) 100vw, 34vw" : "(max-width: 699px) 100vw, 58vw"} eager={i < 2} />}
+                    <canvas class="card__fx" aria-hidden="true"></canvas>
+                  </span>
+                </span>
+                <span class="card__shine" aria-hidden="true"></span>
+              </span>
+              <span class="card__glass">
+                <span class="card__name" style={`view-transition-name: name-${p.slug}`}>{p.name}</span>
+                <span class="card__what">{tx(p.where, lang)}</span>
+                <span class="card__meta"><span>{tx(p.roles, lang)}</span>{p.year && <span>{p.year}</span>}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="ls" id="lab" data-theme="dark" aria-labelledby="ls-title">
+    <div class="ls__head">
+      <h2 id="ls-title">{t(lang, "lab.title")}</h2>
+      <p>{t(lang, "lab.lead")}</p>
+    </div>
+    <div class="lm" data-marquee data-cursor={t(lang, "lab.drag")}>
+      {rows.map((row, r) => (
+        <div class="lm__row" data-dir={r ? "1" : "-1"}>
+          {[0, 1].map((copy) => (
+            <ul class="lm__set" aria-hidden={copy ? "true" : undefined}>
+              {row.map((p) => {
+                const l = p.youtube ? { href: SITE.youtube, ext: true } : p.link ? { href: p.link.href, ext: true } : p.blocks ? { href: url(`/${lang}/work/${p.slug}/`), ext: false } : null;
+                const ar = p.cover ? pic(p.cover.src).ar : 1.6;
+                const inner = (
+                  <>
+                    <span class="lc__img" style={p.coverBg ? `background:${p.coverBg}` : undefined}>
+                      {p.cover ? <Pic src={p.cover.src} alt={copy ? "" : tx(p.cover.alt, lang)} sizes={`${Math.round(ar * 17)}vw`} /> : <span class="lc__word">YouTube</span>}
+                    </span>
+                    <span class="lc__tag"><b>{p.name}</b><span>{p.kind}</span></span>
+                  </>
+                );
+                return (
+                  <li class="lc" style={`--ar:${ar.toFixed(3)}`}>
+                    {l ? <a href={l.href} draggable="false" tabindex={copy ? -1 : undefined} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined}
+                        data-load={l.ext ? undefined : true} data-load-img={!l.ext && p.cover ? media(p.cover.src) : undefined} data-load-name={l.ext ? undefined : p.name} data-buddy-wow>{inner}</a>
+                      : <div>{inner}</div>}
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    import { work } from "../../../scripts/work";
+    work();
+  </script>
 </Base>

@@ -29,7 +29,26 @@ const smooth = (e0: number, e1: number, x: number) => {
 };
 
 /* ---------- smooth scroll ---------- */
-const lenis = !reduce && fine ? new Lenis({ lerp: 0.1 }) : null;
+// A page can take over the wheel for a while (the home story steps one line per gesture): it sets
+// window.__wheelGate, which returns true when it has handled the wheel event itself.
+type WheelGate = (dy: number, e: WheelEvent) => boolean;
+const lenis = !reduce && fine ? new Lenis({
+  lerp: 0.1,
+  virtualScroll: (d) => {
+    const gate = (window as unknown as { __wheelGate?: WheelGate }).__wheelGate;
+    if (gate && d.event.type === "wheel" && gate(d.deltaY, d.event as WheelEvent)) { if (d.event.cancelable) d.event.preventDefault(); return false; }
+    return true;
+  },
+}) : null;
+// ...and asks for a glide to an exact spot: dispatchEvent(new CustomEvent("scroll-go", { detail: { y, done } }))
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+addEventListener("scroll-go", (e) => {
+  const { y, done } = (e as CustomEvent<{ y: number; done?: () => void }>).detail;
+  if (lenis) lenis.scrollTo(y, { duration: 0.9, easing: easeInOut, lock: true, force: true, onComplete: () => done?.() });
+  else { window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); window.setTimeout(() => done?.(), reduce ? 0 : 650); }
+});
+// the home page may already be holding the scroll (see "scroll-lock" below)
+if (lenis && document.documentElement.classList.contains("is-locked")) lenis.stop();
 document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
   a.addEventListener("click", (e) => {
     const id = a.getAttribute("href") || "";
@@ -466,13 +485,8 @@ function frame(time: number) {
   }
 
   if (moved) {
-    // header: slides away while scrolling down, comes back on the way up
-    if (y < 120) root.classList.remove("top-away", "is-scrolled");
-    else if (!root.classList.contains("menu-open")) {
-      root.classList.add("is-scrolled");
-      if (dy > 3) root.classList.add("top-away");
-      else if (dy < -3) root.classList.remove("top-away");
-    }
+    // header: always on screen (it only notes that the page has scrolled)
+    root.classList.toggle("is-scrolled", y >= 120);
     themeDirty = true; cursorDirty = true;
   }
   tick++;
@@ -501,6 +515,12 @@ let resizeTimer = 0;
 window.addEventListener("resize", () => { window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(measure, 80); });
 window.addEventListener("load", measure);
 document.fonts?.ready.then(measure);
+// a page can hold the scroll (the home page does, until its cube is burst): html.is-locked
+addEventListener("scroll-lock", (e) => {
+  const on = !!(e as CustomEvent).detail;
+  document.documentElement.classList.toggle("is-locked", on);
+  if (lenis) on ? lenis.stop() : lenis.start();
+});
 // one clock: GSAP's ticker drives Lenis, ScrollTrigger and everything else here
 if (lenis) lenis.on("scroll", ScrollTrigger.update);
 gsap.ticker.lagSmoothing(0);

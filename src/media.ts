@@ -14,3 +14,9 @@ export function pic(src: string, sizes = "100vw") {
     : undefined;
   return { src: media(src), srcset, sizes: srcset ? sizes : undefined, width: m.w, height: m.h, ar: m.w / m.h };
 }
+
+/** The smallest copy of a picture, for things drawn soft or tiny (blurred backgrounds). */
+export function small(src: string) {
+  const m = list[src];
+  return m && m.v.length ? media(src.replace(/\.webp$/, `.${m.v[0]}.webp`)) : media(src);
+}

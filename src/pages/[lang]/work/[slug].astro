@@ -1,15 +1,26 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import CaseStudy from "../../../components/CaseStudy.astro";
+import World from "../../../components/World.astro";
 import { pages } from "../../../data/projects";
 import { LANGS, type Lang } from "../../../config";
-import { tx } from "../../../i18n";
+import { t, tx } from "../../../i18n";
 export function getStaticPaths() {
   return LANGS.flatMap((lang) => pages.map((project) => ({ params: { lang, slug: project.slug }, props: { project } })));
 }
 const lang = Astro.params.lang as Lang;
 const { project } = Astro.props;
+// the longer story is not on the page: the buddy tells it, in bites of a sentence or two
+const lead = project.blocks?.find((b) => b.type === "lead") as { text?: any } | undefined;
+const sentences = lead?.text ? tx(lead.text, lang).split(/(?<=[.!?])\s+/) : [];
+const bites: string[] = [];
+for (const s of sentences) {
+  const last = bites[bites.length - 1];
+  if (last && last.length + s.length < 170) bites[bites.length - 1] = `${last} ${s}`; else bites.push(s);
+}
+const buddy = bites.map((b, i) => ({ text: i === 0 ? `${t(lang, "buddy.more", { name: project.name })} ${b}` : b, mood: i === 0 ? "wow" : "think" }));
 ---
-<Base lang={lang} path={`/work/${project.slug}/`} title={project.name} description={`${project.name}. ${tx(project.where, lang)} ${tx(project.roles, lang)}.`} image={project.cover?.src}>
+<Base lang={lang} path={`/work/${project.slug}/`} title={project.tag ? `${project.name}${lang === "fr" ? "\u00a0:" : ":"} ${tx(project.tag, lang)}` : project.name} description={`${project.name}. ${tx(project.where, lang)} ${tx(project.roles, lang)}.`} image={`og/${project.slug}.jpg`} buddy={buddy}>
+  <World />
   <CaseStudy lang={lang} project={project} />
 </Base>

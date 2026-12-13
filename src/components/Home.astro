@@ -1,99 +1,89 @@
 ---
-// Home. A quiet page with one small green square. Scroll: the square floods the screen and the name
-// stretches across it. Then the disciplines, one word at a time, while the work comes out of the middle
-// piece by piece. Then the index. One thing at a time holds the screen.
-import WorkRows from "./WorkRows.astro";
-import Previews from "./Previews.astro";
-import Pic from "./Pic.astro";
-import { lab } from "../data/projects";
+// Home. One scroll, three moments:
+// 1. The cube, soft glass on the slow green shader. "Click me": a few clicks and it bursts into points
+//    that settle into Igor's face (scripts/gl/face.ts, in the fixed background layer).
+// 2. The story, in Igor's own lines, one short batch at a time: each settles in the middle of the screen and
+//    fades in, with a "keep scrolling" cue at the bottom. The face loosens into a faint cloud behind the text,
+//    and the buddy, floating on the right, adds asides (data/story.ts).
+// 3. The face again, with the buddy pointing to the work.
+// Only facts from data/story.ts and i18n.ts.
 import { SITE, media, url, type Lang } from "../config";
 import { t, tx } from "../i18n";
+import { story, outro, type Aside } from "../data/story";
+import { projects as all } from "../data/projects";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-// The work that comes out of the middle. x, y: where it lands, from the centre, in half-screens (the engine keeps it whole on screen).
-// a, b: when it shows (0 to 1 of the scroll). r: tilt. w: width, in hundredths of the screen.
-const fly = [
-  { src: "star/cover.webp", w: 34, f: "x=-.42;y=-.2;a=0.27;b=0.43;r=-2", name: "STAR", what: { en: "Campaign", fr: "Campagne", nl: "Campagne" }, alt: "The STAR sketchbook held open in front of the face" },
-  { src: "sparx/mag-cover.webp", w: 17, f: "x=.56;y=.36;a=0.306;b=0.466;r=4", name: "SPARX", what: { en: "Editorial", fr: "Édition", nl: "Editorial" }, alt: "SPARX magazine cover" },
-  { src: "numberone/numberone-2.webp", w: 26, f: "x=.6;y=-.48;a=0.342;b=0.502;r=-3", name: "Number One", what: { en: "Photography", fr: "Photographie", nl: "Fotografie" }, alt: "Number One delivery van" },
-  { src: "star/poster.webp", w: 16, f: "x=-.72;y=.5;a=0.378;b=0.538;r=3", name: "STAR", what: { en: "Poster", fr: "Affiche", nl: "Affiche" }, alt: "STAR poster" },
-  { src: "arcade/cabinet.webp", w: 14, f: "x=.12;y=.62;a=0.414;b=0.574;r=-4", name: "EHB Arcade", what: { en: "Cabinet", fr: "Borne", nl: "Kast" }, alt: "EHB Arcade cabinet" },
-  { src: "lab/mbdtf.webp", w: 30, f: "x=-.3;y=-.62;a=0.45;b=0.61;r=2", name: "MBDTF", what: { en: "Motion", fr: "Motion", nl: "Motion" }, alt: "Collage animation frame", m: 0 },
-  { src: "sparx/gym.webp", w: 32, f: "x=.42;y=.08;a=0.486;b=0.646;r=-1", name: "SPARX", what: { en: "Product", fr: "Produit", nl: "Product" }, alt: "SPARX in a boxing gym" },
-  { src: "lab/eregum.webp", w: 13, f: "x=-.66;y=-.08;a=0.522;b=0.682;r=5", name: "Eregum", what: { en: "Identity", fr: "Identité", nl: "Identiteit" }, alt: "Eregum logo" },
-  { src: "star/flat-jersey-red-white-front.webp", w: 15, f: "x=.72;y=.56;a=0.558;b=0.718;r=-5", name: "STAR", what: { en: "Apparel", fr: "Vêtements", nl: "Kleding" }, alt: "STAR jersey", m: 0 },
-  { src: "bees/scene-4.webp", w: 22, f: "x=-.18;y=.48;a=0.594;b=0.754;r=2", name: "World Without Bees", what: { en: "Installation", fr: "Installation", nl: "Installatie" }, alt: "World Without Bees landscape" },
-  { src: "numberone/site-home.webp", w: 30, f: "x=.34;y=-.52;a=0.63;b=0.79;r=-2", name: "Number One", what: { en: "Website", fr: "Site web", nl: "Website" }, alt: "Number One website" },
-  { src: "star/alphabet.webp", w: 17, f: "x=-.56;y=.22;a=0.666;b=0.826;r=3", name: "STAR", what: { en: "Typeface", fr: "Typographie", nl: "Lettertype" }, alt: "STAR alphabet", m: 0 },
-  { src: "sparx/mark-boxer.webp", w: 14, f: "x=.6;y=-.06;a=0.702;b=0.862;r=-3", name: "SPARX", what: { en: "Mark", fr: "Symbole", nl: "Beeldmerk" }, alt: "SPARX boxer mark" },
-  { src: "lab/mordida-pack.webp", w: 26, f: "x=-.1;y=-.34;a=0.738;b=0.898;r=1", name: "Mordida Records", what: { en: "Packaging", fr: "Emballage", nl: "Verpakking" }, alt: "Mordida Records labels and jars", m: 0 },
-];
-const words = t(lang, "words").split("|");
-// one word at a time, in the middle of the screen
-const wordTimes = [[.3, .41], [.41, .52], [.52, .63], [.63, .74], [.74, .85]];
+// one aside, ready for the buddy: its text, and the link under it if it has one
+const say = (a: Aside) => {
+  const p = a.slug ? all.find((x) => x.slug === a.slug) : null;
+  const href = p ? url(`/${lang}/work/${p.slug}/`) : a.page ? url(`/${lang}/${a.page}/`) : undefined;
+  return { text: tx(a.text, lang), mood: a.mood, href, label: a.label ? tx(a.label, lang) : p?.name };
+};
+// a line split into words; words in [brackets] become chips
+const words = (s: string) => {
+  const out: { w: string; chip: boolean; after?: string }[] = [];
+  s.split(/(\[[^\]]+\])/).forEach((part) => {
+    if (!part) return;
+    if (part.startsWith("[")) { out.push({ w: part.slice(1, -1), chip: true }); return; }
+    part.split(/(\s+)/).forEach((w) => {
+      if (!w) return;
+      // punctuation right after a chip stays with it, so a line never starts with a comma
+      const prev = out[out.length - 1];
+      const m = w.match(/^([,.;:!?\u00a0]+)(.*)$/);
+      if (m && prev?.chip && !prev.after) { prev.after = m[1]; if (m[2]) out.push({ w: m[2], chip: false }); return; }
+      out.push({ w, chip: false });
+    });
+  });
+  return out;
+};
 ---
-<section class="seq" data-theme="light" data-theme-switch="flood:.5:dark" data-bare data-seq="tunnel" data-ramps="hero:0:.05,flood:.05:.13,name:.05:.24,gone:.25:.31,end:.87:.97" aria-label={SITE.fullName}>
-  <div class="stage">
-    <div class="hero">
-      <h1 class="sr-only">{SITE.fullName}, {SITE.title}</h1>
-      <p class="hero__line">{t(lang, "hero.line")}</p>
-      <div class="hero__foot">
-        <p class="hero__who"><strong>{SITE.fullName}</strong>{t(lang, "hero.title")}, {t(lang, "city")}</p>
-        <p class="hero__langs">{t(lang, "hero.langs")}</p>
+<div class="world" aria-hidden="true">
+  <canvas data-mesh></canvas>
+  <i class="world__veil"></i>
+  <i class="world__halo"></i>
+  <canvas class="world__face" data-face={media("igor/face.webp")}></canvas>
+  <img class="world__photo" src={media("igor/face-photo.webp")} alt="" loading="lazy" decoding="async">
+</div>
+
+<section class="hx" data-theme="dark" data-bare data-buddy-wait aria-labelledby="hx-title">
+  <p class="hx__giant" aria-hidden="true"><span>Igor</span><span>Lopes</span></p>
+  <button class="hx__stage" type="button" aria-label={t(lang, "hero.tapAria")}
+    data-taps={[1, 2, 3, 4].map((i) => t(lang, `hero.tap${i}` as any)).join("|")}>
+    <canvas class="hx__jelly" aria-hidden="true"></canvas>
+    <span class="hx__tap" aria-hidden="true"><b>{t(lang, "hero.tap1")}</b></span>
+  </button>
+  <div class="hx__copy">
+    <h1 id="hx-title" class="sr-only">{SITE.fullName}, {t(lang, "hero.title")}</h1>
+    <p class="hx__line">{t(lang, "hero.line")}</p>
+  </div>
+  <div class="hx__foot">
+    <p class="hx__who"><strong>{SITE.fullName}</strong><span>{t(lang, "hero.title")}, {t(lang, "city")}</span></p>
+    <a class="hx__down" href="#story">{t(lang, "hero.scroll")}<svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <p class="hx__langs">{t(lang, "hero.langs")}</p>
+  </div>
+</section>
+
+<section class="st" id="story" data-theme="dark" aria-labelledby="st-title">
+  <h2 id="st-title" class="sr-only">{t(lang, "story.title")}</h2>
+  {story.map((line) => {
+    let i = 0;
+    return (
+      <div class="st__b" data-aside={JSON.stringify(line.asides.map(say))}>
+        <p class="st__p">{words(tx(line.text, lang)).map((x) => x.chip
+          ? <span class="st__chip" style={`--i:${i++}`}><span>{x.w}</span>{x.after}</span>
+          : /^\s+$/.test(x.w) ? x.w : <span class="st__w" style={`--i:${i++}`}>{x.w}</span>)}</p>
       </div>
-    </div>
-
-    <div class="flood hide-still" aria-hidden="true"></div>
-    <div class="cube hide-still" aria-hidden="true"><div class="cube__spin"><i class="cube__f cube__f--front"></i><i class="cube__f cube__f--back"></i><i class="cube__f cube__f--right"></i><i class="cube__f cube__f--left"></i><i class="cube__f cube__f--top"></i><i class="cube__f cube__f--bottom"></i></div></div>
-    <p class="giant" data-fit="100" aria-hidden="true">Igor Lopes</p>
-
-    <div class="field">
-      {fly.map((it, n) => (
-        <figure class="fly" style={`--w:${it.w}`} data-fly={it.f} data-m={it.m === 0 ? "0" : undefined}>
-          <div class="fly__m">{it.video ? (
-            <video data-autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster={media(it.poster!)} aria-hidden="true"><source src={media(it.video)} type="video/mp4"></video>
-          ) : (
-            <Pic src={it.src!} alt={it.alt!} sizes={`(max-width: 699px) ${Math.round(it.w * 1.9)}vw, ${it.w}vw`} eager={n < 4} />
-          )}</div>
-          <figcaption><span>{it.name}</span><span>{tx(it.what, lang)}</span></figcaption>
-        </figure>
-      ))}
-      {words.map((w, i) => (
-        <p class="fly word hide-still" data-fly={`word=1;a=${wordTimes[i][0]};b=${wordTimes[i][1]}`} aria-hidden="true">{w}</p>
-      ))}
-    </div>
-
-    <!-- stays on screen until the intro is over: says what to do and how far there is to go -->
-    <div class="cue hide-still" aria-hidden="true">
-      <span class="cue__text"><span class="cue__a">{t(lang, "hero.scroll")}</span><span class="cue__b">{t(lang, "hero.keep")}</span></span>
-      <svg class="cue__arrow" viewBox="0 0 12 16" width="12" height="16"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <i class="cue__bar"></i>
-    </div>
-
-    <div class="outro">
-      <figure class="outro__me"><Pic src="igor/studio.webp" alt={SITE.fullName} sizes="(max-width: 899px) 60vw, 26vw" /></figure>
-      <h2>{t(lang, "outro.title")}</h2>
-      <p>{t(lang, "outro.text")}</p>
-    </div>
-  </div>
+    );
+  })}
+  <p class="st__hint" aria-hidden="true"><span class="st__hint-n"><b>1</b>/{story.length}</span><span>{t(lang, "hero.keep")}</span><svg viewBox="0 0 12 16" width="12" height="16"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 </section>
 
-<WorkRows lang={lang} />
-
-<section class="more" data-theme="dark" data-lamp aria-label={t(lang, "lab.title")}>
-  <div class="more__lab">
-    <h2><a href={url(`/${lang}/lab/`)}>{t(lang, "lab.title")}</a></h2>
-    <ul>
-      {lab.map((p) => <li><a href={url(`/${lang}/lab/`)}>{p.name}</a></li>)}
-    </ul>
-  </div>
-  <div class="more__about">
-    <h2>{t(lang, "about.title")}</h2>
-    <p>{t(lang, "about.short1")}</p>
-    <p>{t(lang, "about.short2")}</p>
-    <a class="more__link" href={url(`/${lang}/about/`)}>{t(lang, "about.more")}</a>
-  </div>
+<section class="endx" data-theme="dark" aria-label={SITE.fullName} data-aside={JSON.stringify([say(outro)])} data-aside-end>
+  <a class="endx__go pill" href={url(`/${lang}/work/`)}><span>{t(lang, "end.see")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
 </section>
 
-<Previews lang={lang} />
+<script>
+  import { home } from "../scripts/home";
+  home();
+</script>

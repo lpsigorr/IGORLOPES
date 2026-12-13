@@ -1,237 +1,178 @@
 ---
-// One case study page. The opening (reel) stays put while the page slides over it.
-// Pictures are never cut and never larger than the screen: rows share one height, and the opening
-// picture only fills the whole screen where the screen has roughly its shape. Elsewhere it is shown whole.
+// One project page, kept short: show, don't tell.
+// 1. The opening: the name, one line on what it is, the facts (year, place, client) and the links, next to the
+//    cover, which clears from frosted glass in the same pixel wave as the Work cards.
+// 2. Three tiles: the brief, what Igor made, the result (the project's "points").
+// 3. What Igor did: his roles as chips (and anyone else credited).
+// 4. The pictures as a deck you flip through (drag, tap, arrows), never cropped, never larger than their pixels.
+// 5. The film, the game or the demo, when there is one. Then the next project.
+// The longer story (the lead text) is not on the page: the buddy tells it, a bit at a time (see Base.astro).
 import Pic from "./Pic.astro";
-import { CREDIT_NAME, nextCase, type Block, type Project } from "../data/projects";
+import { CREDIT_NAME, nextCase, type Block, type Img, type Project } from "../data/projects";
 import { media, url, type Lang } from "../config";
-import { pic } from "../media";
+import { pic, small } from "../media";
 import { t, tx } from "../i18n";
 interface Props { lang: Lang; project: Project }
 const { lang, project: p } = Astro.props;
-const lead = p.blocks?.find((b) => b.type === "lead") as Extract<Block, { type: "lead" }> | undefined;
-const blocks = (p.blocks || []).filter((b) => b.type !== "lead");
+const blocks = p.blocks || [];
+const lead = blocks.find((b) => b.type === "lead") as Extract<Block, { type: "lead" }> | undefined;
+const points = blocks.find((b) => b.type === "points") as Extract<Block, { type: "points" }> | undefined;
+const stats = blocks.find((b) => b.type === "stats") as Extract<Block, { type: "stats" }> | undefined;
+const colors = blocks.find((b) => b.type === "colors") as Extract<Block, { type: "colors" }> | undefined;
+const youtube = blocks.find((b) => b.type === "youtube") as Extract<Block, { type: "youtube" }> | undefined;
+const films = blocks.find((b) => b.type === "films") as Extract<Block, { type: "films" }> | undefined;
+const game = blocks.find((b) => b.type === "game") as Extract<Block, { type: "game" }> | undefined;
 const next = nextCase(p.slug);
-const nextPic = next.cover ? pic(next.cover.src) : null;
-const isLight = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6;
-};
-// Opening picture: full screen only while that cuts off less than a fifth of it.
-const heroAr = p.hero?.image ? pic(p.hero.image.src).ar : 0;
-// the opening picture is never shown larger than its real pixels
-const heroMax = p.hero?.image && !p.hero?.video ? `--mw:${pic(p.hero.image.src).width}px;--mh:${pic(p.hero.image.src).height}px;--ar:${heroAr.toFixed(3)}` : "";
-const ratio = (n: number) => `${Math.round(n * 1000)}/1000`;
-const heroFill = heroAr && !p.heroWhole
-  ? `@media (min-aspect-ratio: ${ratio(heroAr * 0.8)}) and (max-aspect-ratio: ${ratio(heroAr / 0.8)}) { .reel--${p.slug} .reel__media { inset: 0; height: 100%; object-fit: cover; } }`
-  : "";
-// A row of pictures: every picture gets the same height. --sum is the row's total width-to-height, --cap the smallest picture height in real pixels.
-const row = (srcs: string[]) => {
-  const ps = srcs.map((s) => pic(s));
-  const sum = ps.reduce((n, x) => n + x.ar, 0);
-  return { ps, sum, style: `--sum:${sum.toFixed(4)};--n:${ps.length};--cap:${Math.min(...ps.map((x) => x.height))}px` };
-};
-// Large type: a hyphenated word ("chewing-gum") stays on one line.
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const whole = (s: string) => esc(s).replace(/\S+-\S+/g, (w) => `<span class="nb">${w}</span>`);
-const share = (ar: number, sum: number) => `(max-width: 699px) 100vw, ${Math.max(10, Math.round((ar / sum) * 96))}vw`;
+
+// the opening picture (or film), and the cover used for the wave
+const heroImg: Img | undefined = p.hero?.image || p.cover;
+const heroPic = heroImg ? pic(heroImg.src) : null;
+// every other picture of the project, for the deck (at most ten, the opening one left out)
+const deck: Img[] = [];
+for (const b of blocks) {
+  if (b.type === "images" || b.type === "screens") for (const im of b.items) if (im.src !== heroImg?.src && !deck.some((d) => d.src === im.src)) deck.push(im);
+}
+deck.splice(10);
+const tilt = (n: number) => [-2.6, 1.8, -1.2, 2.4, -0.6, 1.2, -2, 0.8, -1.6, 2][n % 10];
+// the facts in the opening: year, place, and the client or the kind of project
+const meta = [p.year, p.place && tx(p.place, lang), p.client ? tx(p.client, lang) : p.context ? t(lang, `context.${p.context}` as any) : null].filter(Boolean) as string[];
+const solo = !p.credits || p.credits.every((c) => !c.name || c.name === CREDIT_NAME);
+const nextCover = next.cover?.src;
+const arrow = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 ---
-<article class="case">
-  {heroFill && <style is:inline set:html={heroFill}></style>}
-  <section class:list={["reel", `reel--${p.slug}`, { "reel--whole": p.heroWhole, "reel--band": p.heroWhole && heroAr > 1.5 }]} style={[p.coverBg ? `background:${p.coverBg}` : "", heroMax].filter(Boolean).join(";") || undefined} data-theme="dark" data-bare aria-label={p.name}>
-    {p.hero?.video ? (
-      <video class="reel__media reel__media--film" data-autoplay muted loop playsinline preload="auto" poster={p.hero.poster ? media(p.hero.poster) : undefined} aria-hidden="true">
-        <source src={media(p.hero.video)} type="video/mp4">
-      </video>
-    ) : p.hero?.image ? (
-      <Pic class="reel__media" src={p.hero.image.src} alt={tx(p.hero.image.alt, lang)} sizes="100vw" priority />
-    ) : (
-      <div class="reel__plain" aria-hidden="true"></div>
-    )}
-    <h1 class:list={["reel__name", { "is-star": p.hero?.nameFont === "star" }]} style={`view-transition-name: name-${p.slug}`}>{p.name}</h1>
-    <p class="reel__tag"><span>{tx(p.tag, lang)}</span>{(p.place || p.year) && <span>{[p.place && tx(p.place, lang), p.year].filter(Boolean).join(", ")}</span>}</p>
+<article class="cs">
+  <section class="cs__top" data-theme="dark" aria-labelledby="cs-name">
+    <div class="cs__head">
+      <h1 id="cs-name" class:list={["cs__name", { "is-star": p.hero?.nameFont === "star" }]} style={`view-transition-name: name-${p.slug}`}>{p.name}</h1>
+      <p class="cs__line">{lead ? tx(lead.line, lang) : tx(p.where, lang)}</p>
+      {meta.length > 0 && <ul class="cs__meta">{meta.map((m) => <li>{m}</li>)}</ul>}
+      <p class="cs__links">
+        {p.links?.map((l) => <a class="pill" href={l.href} target="_blank" rel="noopener"><span>{tx(l.label, lang)}</span><i aria-hidden="true" set:html={arrow}></i></a>)}
+        {game && <a class="pill" href="#play" data-no-wave><span>{t(lang, "game.play")}</span><i aria-hidden="true" set:html={arrow}></i></a>}
+        {(youtube || films) && <a class="pill" href="#watch" data-no-wave><span>{t(lang, "case.watch")}</span><i aria-hidden="true" set:html={arrow}></i></a>}
+      </p>
+    </div>
+    <figure class:list={["cs__cover", { "is-whole": p.heroWhole }]} data-cover data-src={heroImg && !p.hero?.video ? media(heroImg.src) : undefined}
+      style={[p.coverBg ? `--bg:${p.coverBg}` : "", heroPic ? `--ar:${heroPic.ar.toFixed(4)};--mw:${heroPic.width}px` : "--ar:1.6"].filter(Boolean).join(";")}>
+      <span class="cs__frame">
+        {p.hero?.video ? (
+          <video class="cs__media" data-autoplay muted loop playsinline preload="auto" poster={p.hero.poster ? media(p.hero.poster) : undefined} aria-hidden="true">
+            <source src={media(p.hero.video)} type="video/mp4">
+          </video>
+        ) : heroImg ? (
+          <Pic class="cs__media" src={heroImg.src} alt={tx(heroImg.alt, lang)} sizes="(max-width: 859px) 100vw, 56vw" priority />
+        ) : null}
+        <canvas class="cs__fx" aria-hidden="true"></canvas>
+      </span>
+    </figure>
   </section>
 
-  <div class="case__body" data-theme="light">
-    <section class="case__intro">
-      {lead && <h2 class="case__lead" data-reveal set:html={whole(tx(lead.line, lang))}></h2>}
-      <div class="case__side" data-reveal>
-        {lead?.text && <p>{tx(lead.text, lang)}</p>}
-        {p.links && (
-          <p class="case__links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{tx(l.label, lang)}</a>)}</p>
-        )}
+  {points && (
+    <section class="cs__facts" data-theme="dark" aria-label={p.name}>
+      <ul>{points.items.map((it, n) => <li style={`--i:${n}`}><h2>{tx(it.title, lang)}</h2><p>{tx(it.text, lang)}</p></li>)}</ul>
+    </section>
+  )}
+
+  {(p.credits || stats || colors) && (
+    <section class="cs__made" data-theme="dark" aria-labelledby="cs-made">
+      <h2 id="cs-made">{t(lang, "case.made")}</h2>
+      {p.credits && (
+        solo
+          ? <ul class="cs__roles">{p.credits.map((c) => <li>{tx(c.role, lang)}</li>)}</ul>
+          : <dl class="cs__team">{p.credits.map((c) => <div><dt>{tx(c.role, lang)}</dt><dd>{c.name || CREDIT_NAME}</dd></div>)}</dl>
+      )}
+      {stats && (
+        <ul class="cs__stats">{stats.items.map((s) => <li><b>{tx(s.num, lang)}</b><span>{tx(s.label, lang)}</span></li>)}</ul>
+      )}
+      {colors && (
+        <ul class="cs__colors" aria-label="Colours">{colors.items.map((c) => <li style={`--c:${c.hex}`}><i></i><span>{tx(c.name, lang)}</span><span>{c.hex}</span></li>)}</ul>
+      )}
+    </section>
+  )}
+
+  {deck.length > 0 && (
+    <section class="cs__deck" data-theme="dark" aria-labelledby="cs-pics">
+      <h2 id="cs-pics" class="sr-only">{t(lang, "case.pics")}</h2>
+      <div class="deck" data-deck tabindex="0" role="group" aria-roledescription="carousel" aria-label={`${p.name}, ${t(lang, "case.pics")}`}>
+        <div class="deck__stage">
+          {deck.map((im, n) => {
+            const pc = pic(im.src);
+            return (
+              <figure class="deck__card" style={`--ar:${pc.ar.toFixed(4)};--mw:${pc.width}px;--r:${tilt(n)};${p.coverBg ? `--bg:${p.coverBg}` : ""}`} data-cap={tx(im.alt, lang)}>
+                <Pic src={im.src} alt={tx(im.alt, lang)} sizes="(max-width: 699px) 86vw, 84vw" eager={n < 3} />
+              </figure>
+            );
+          })}
+        </div>
+        <div class="deck__bar">
+          <button class="deck__btn" type="button" data-dir="-1" aria-label={t(lang, "deck.prev")}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <p class="deck__cap" aria-live="polite"><b class="deck__n">1/{deck.length}</b><span>{tx(deck[0].alt, lang)}</span></p>
+          <button class="deck__btn" type="button" data-dir="1" aria-label={t(lang, "deck.next")}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <p class="deck__hint" aria-hidden="true">{t(lang, "deck.hint")}</p>
       </div>
     </section>
+  )}
 
-    {p.credits && (
-      <section class="credits" data-lamp aria-labelledby={`credits-${p.slug}`}>
-        <h2 id={`credits-${p.slug}`} class="credits__title">{t(lang, "case.credits")}</h2>
-        {p.credits.every((c) => !c.name || c.name === CREDIT_NAME) ? (
-          <div class="credits__solo" data-reveal>
-            <ul class="credits__roles">{p.credits.map((c) => <li>{tx(c.role, lang)}</li>)}</ul>
-            <p class="credits__by">{t(lang, "case.by")}</p>
-            <p class="credits__name">{CREDIT_NAME}</p>
-          </div>
-        ) : (
-          <dl class="credits__list">
-            {p.credits.map((c) => (
-              <div class="credits__row" data-reveal>
-                <dt>{tx(c.role, lang)}</dt>
-                <dd>{c.name || CREDIT_NAME}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {(p.client || p.context) && <p class="credits__client" data-reveal>{p.client ? tx(p.client, lang) : t(lang, `context.${p.context}`)}</p>}
-      </section>
-    )}
+  {game && (
+    <section class="cs__play game" id="play" data-theme="dark" style={`--ar:${(game.ar ?? 16 / 9).toFixed(4)}`}>
+      <div class="game__stage" data-game={url(game.src)} data-title={p.name}>
+        <Pic class="game__poster" src={game.poster.src} alt={tx(game.poster.alt, lang)} sizes="(max-width: 699px) 100vw, 86vw" />
+        <button class="game__play" type="button"><span>{t(lang, "game.play")}</span></button>
+        <p class="game__desktop">{t(lang, "game.desktop")}</p>
+      </div>
+      <div class="game__bar">
+        {game.controls && <p class="game__controls">{tx(game.controls, lang)}</p>}
+        <p class="game__tools">
+          <button class="game__full" type="button" hidden>{t(lang, "game.full")}</button>
+          <a href={url(game.src)} target="_blank" rel="noopener">{t(lang, "game.tab")}</a>
+        </p>
+      </div>
+    </section>
+  )}
 
-    {blocks.map((b) => {
-      if (b.type === "quote") return <blockquote class="case__quote" lang="en" data-reveal>{b.text}</blockquote>;
-      if (b.type === "specimen") return <p class:list={["case__specimen", { "is-star": b.font === "star" }]} style={b.color ? `color:${b.color}` : undefined} lang="en" data-reveal>{b.text}</p>;
-      if (b.type === "label") return <p class="case__label" data-reveal>{tx(b.text, lang)}</p>;
-      if (b.type === "colors") return (
-        <ul class="case__colors" data-reveal>
-          {b.items.map((c) => <li class:list={{ "is-light": isLight(c.hex) }} style={`--c:${c.hex}`}><span>{tx(c.name, lang)}</span><span>{c.hex}</span></li>)}
-        </ul>
-      );
-      if (b.type === "points") return (
-        <ul class="case__points">
-          {b.items.map((it) => <li data-reveal><h3>{tx(it.title, lang)}</h3><p>{tx(it.text, lang)}</p></li>)}
-        </ul>
-      );
-      if (b.type === "stats") return (
-        <div class="case__stats">
-          <ul>{b.items.map((s) => <li data-reveal><span class="case__num">{tx(s.num, lang)}</span><span>{tx(s.label, lang)}</span></li>)}</ul>
-          {b.note && <p class="case__cap">{tx(b.note, lang)}</p>}
-        </div>
-      );
-      if (b.type === "films") {
-        const sum = b.items.reduce((n, f) => n + f.w / f.h, 0);
-        return (
-          <section class="case__films" style={`--sum:${sum.toFixed(4)};--n:${b.items.length}`}>
-            <div class="films">
-              {b.items.map((f) => (
-                <video controls playsinline preload="none" poster={media(f.poster)} width={f.w} height={f.h} style={`--ar:${(f.w / f.h).toFixed(4)}`} aria-label={tx(f.label, lang)}>
-                  <source src={media(f.src)} type="video/mp4">
-                </video>
-              ))}
-            </div>
-            {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
-          </section>
-        );
-      }
-      if (b.type === "youtube") {
-        const ar = b.ar ?? 16 / 9;
-        // youtube-nocookie: no tracking cookies until the visitor presses play
-        return (
-          <section class="case__films" style={`--sum:${ar.toFixed(4)};--n:1`} data-reveal>
-            <div class="films">
-              <iframe class="yt" src={`https://www.youtube-nocookie.com/embed/${b.id}?rel=0`} title={tx(b.title, lang)} loading="lazy" style={`--ar:${ar.toFixed(4)}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            </div>
-            {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
-          </section>
-        );
-      }
-      if (b.type === "game") {
-        const ar = b.ar ?? 16 / 9;
-        // nothing heavy loads until the visitor presses Play
-        return (
-          <section class="case__films game" style={`--sum:${ar.toFixed(4)};--n:1`} data-reveal>
-            <div class="game__stage" style={`--ar:${ar.toFixed(4)}`} data-game={url(b.src)} data-title={p.name}>
-              <Pic class="game__poster" src={b.poster.src} alt={tx(b.poster.alt, lang)} sizes="(max-width: 699px) 100vw, 86vw" />
-              <button class="game__play" type="button"><span>{t(lang, "game.play")}</span></button>
-              <p class="game__desktop">{t(lang, "game.desktop")}</p>
-            </div>
-            <div class="game__bar">
-              {b.controls && <p class="case__cap game__controls">{tx(b.controls, lang)}</p>}
-              <p class="game__tools">
-                <button class="game__full" type="button" hidden>{t(lang, "game.full")}</button>
-                <a href={url(b.src)} target="_blank" rel="noopener">{t(lang, "game.tab")}</a>
-              </p>
-            </div>
-            {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
-          </section>
-        );
-      }
-      if (b.type === "screens") return (
-        <section class:list={["shots", `shots--${b.layout}`]}>
-          <div class="shots__grid">
-            {b.items.map((sc) => sc.frame === "phone" ? (
-              <figure class="phone" data-reveal>
-                <Pic src={sc.src} alt={tx(sc.alt, lang)} sizes="(max-width: 599px) 60vw, 25vw" />
-              </figure>
-            ) : (
-              <figure class="browser" data-reveal>
-                <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i>{sc.url && <span>{sc.url}</span>}</div>
-                <Pic src={sc.src} alt={tx(sc.alt, lang)} sizes={{ one: "(max-width: 1100px) 100vw, 1100px", two: "(max-width: 599px) 100vw, 50vw", three: "(max-width: 599px) 100vw, (max-width: 899px) 50vw, 33vw", pair: "(max-width: 599px) 100vw, 75vw" }[b.layout]} />
-              </figure>
-            ))}
-          </div>
-          {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
-        </section>
-      );
-      if (b.type === "images") {
-        const r = row(b.items.map((im) => im.src));
-        const tiles = b.layout === "flats" || b.layout === "screens";
-        return (
-          <section class:list={["pics", `pics--${b.layout}`, { "pics--paper": b.paper, "pics--row": !tiles }]} style={r.style}>
-            <div class="pics__grid">
-              {b.items.map((im, n) => (
-                <figure data-reveal style={`--ar:${r.ps[n].ar.toFixed(4)}`}>
-                  <Pic src={im.src} alt={tx(im.alt, lang)} sizes={b.layout === "flats" ? "(max-width: 699px) 40vw, 260px" : b.layout === "screens" ? "(max-width: 699px) 100vw, 46vw" : share(r.ps[n].ar, r.sum)} />
-                </figure>
-              ))}
-            </div>
-            {b.caption && <p class="case__cap">{tx(b.caption, lang)}</p>}
-          </section>
-        );
-      }
-      return null;
-    })}
+  {youtube && (
+    <section class="cs__watch" id="watch" data-theme="dark" style={`--ar:${(youtube.ar ?? 16 / 9).toFixed(4)}`}>
+      <iframe class="yt" src={`https://www.youtube-nocookie.com/embed/${youtube.id}?rel=0`} title={tx(youtube.title, lang)} loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </section>
+  )}
+  {films && !youtube && (
+    <section class="cs__watch cs__watch--films" id="watch" data-theme="dark">
+      {films.items.map((f) => (
+        <video controls playsinline preload="none" poster={media(f.poster)} width={f.w} height={f.h} style={`--ar:${(f.w / f.h).toFixed(4)}`} aria-label={tx(f.label, lang)}>
+          <source src={media(f.src)} type="video/mp4">
+        </video>
+      ))}
+    </section>
+  )}
 
-    {p.end && <p class="case__end" data-reveal set:html={whole(tx(p.end, lang))}></p>}
-    {p.footnote && <p class="case__foot">{tx(p.footnote, lang)}</p>}
-  </div>
+  {p.footnote && <p class="cs__foot" data-theme="dark">{tx(p.footnote, lang)}</p>}
 
-  <a class="next" data-lamp href={url(`/${lang}/work/${next.slug}/`)} data-theme="dark" data-bare data-cursor={`${t(lang, "work.open")} ${next.name}`}>
-    <span class="next__label">{t(lang, "case.next")}</span>
-    {next.cover && nextPic ? (
-      <span class="next__thumb" style={`--ar:${nextPic.ar.toFixed(4)};--nw:${nextPic.width}px`}>
-        <Pic src={next.cover.src} alt="" sizes="(max-width: 699px) 70vw, 34vw" />
-      </span>
-    ) : <span class="next__thumb next__thumb--plain" aria-hidden="true"></span>}
-    <span class="next__name" data-widen="self">{next.name}</span>
-  </a>
+  <section class="cs__next" data-theme="dark" aria-label={t(lang, "case.next")}>
+    <div class="card card--next" data-card data-src={nextCover ? media(nextCover) : undefined}>
+      <a href={url(`/${lang}/work/${next.slug}/`)} data-load-name={next.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${next.name}`}>
+        <span class="card__media">
+          {nextCover && <span class="card__blur" style={`background-image:url(${small(nextCover)})`}></span>}
+          <span class="card__frame">
+            <span class="card__pic" style={`--ar:${nextCover ? pic(nextCover).ar.toFixed(3) : "1.6"}`}>
+              {nextCover && <Pic class="card__img" src={nextCover} alt="" sizes="(max-width: 699px) 100vw, 50vw" />}
+              <canvas class="card__fx" aria-hidden="true"></canvas>
+            </span>
+          </span>
+          <span class="card__shine" aria-hidden="true"></span>
+        </span>
+        <span class="card__glass">
+          <span class="cs__nextlabel">{t(lang, "case.next")}</span>
+          <span class="card__name">{next.name}</span>
+          <span class="card__what">{tx(next.where, lang)}</span>
+        </span>
+      </a>
+    </div>
+  </section>
 </article>
 
 <script>
-  // Web games (see the "game" block): the game only loads when the visitor presses Play.
-  // Phones and tablets get a note instead, since the games need a keyboard.
-  const touchOnly = matchMedia("(hover: none) and (pointer: coarse)").matches;
-  document.querySelectorAll<HTMLElement>(".game").forEach((block) => {
-    const stage = block.querySelector<HTMLElement>(".game__stage")!;
-    const play = block.querySelector<HTMLButtonElement>(".game__play")!;
-    const full = block.querySelector<HTMLButtonElement>(".game__full")!;
-    if (touchOnly) { block.classList.add("is-touch"); return; }
-    play.addEventListener("click", () => {
-      const frame = document.createElement("iframe");
-      frame.className = "game__frame";
-      frame.src = stage.dataset.game!;
-      frame.title = stage.dataset.title || "Game";
-      frame.allow = "fullscreen; autoplay; gamepad";
-      frame.addEventListener("load", () => frame.focus());
-      // the site's own cursor can't follow the mouse inside the game: hide it there
-      frame.addEventListener("pointerenter", () => document.querySelector(".cur")?.classList.remove("is-on"));
-      stage.append(frame);
-      block.classList.add("is-playing");
-      full.hidden = false;
-      frame.focus();
-    }, { once: true });
-    full.addEventListener("click", () => {
-      stage.requestFullscreen?.().then(() => stage.querySelector("iframe")?.focus()).catch(() => {});
-    });
-  });
+  import { caseStudy } from "../scripts/case";
+  caseStudy();
 </script>

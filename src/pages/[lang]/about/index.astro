@@ -1,35 +1,33 @@
 ---
+// About: short. Who Igor is, his disciplines, the tools he uses, his languages, and where he is based.
+// Only what Igor has told; the text of each line is in src/i18n.ts (about.k.* and about.v.*).
 import Base from "../../../layouts/Base.astro";
-import Pic from "../../../components/Pic.astro";
-import { SITE, type Lang } from "../../../config";
+import World from "../../../components/World.astro";
+import { url, type Lang } from "../../../config";
 import { langPaths, t, type UIKey } from "../../../i18n";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-// Only what Igor has told; the text of each line is in src/i18n.ts (about.k.* and about.v.*).
 const TOOLS = "HTML, CSS, JavaScript, React, Vite, Astro, Node.js, Supabase, Gmail API, Claude API, Figma, Photoshop, Canva, After Effects, Premiere Pro, CapCut, ESP32, Arduino, 3D printing";
-const facts: { k: UIKey; v: UIKey | string }[] = [
-  { k: "about.k.disciplines", v: "about.v.disciplines" },
+const facts: { k: UIKey; v: string }[] = [
+  { k: "about.k.disciplines", v: t(lang, "about.v.disciplines") },
   { k: "about.k.tools", v: TOOLS },
-  { k: "about.k.languages", v: "about.v.languages" },
-  { k: "about.k.education", v: "about.v.education" },
-  { k: "about.k.based", v: "about.v.based" },
+  { k: "about.k.languages", v: t(lang, "about.v.languages") },
+  { k: "about.k.based", v: t(lang, "about.v.based") },
 ];
-const val = (v: UIKey | string) => (v.startsWith("about.v.") ? t(lang, v as UIKey) : v);
 ---
-<Base lang={lang} path="/about/" title={t(lang, "about.title")} description={t(lang, "about.short1")} image="igor/studio.webp">
-  <header class="page-head" data-theme="light">
-    <h1>{t(lang, "about.title")}</h1>
-  </header>
-  <section class="about" data-theme="light">
-    <figure class="about__photo" data-reveal>
-      <Pic src="igor/studio.webp" alt={SITE.fullName} sizes="(max-width: 899px) 100vw, 40vw" priority />
-    </figure>
-    <div class="about__text">
-      <p class="about__lead" data-reveal>{t(lang, "about.short1")}</p>
-      <p data-reveal>{t(lang, "about.short2")}</p>
-      <dl class="facts" data-reveal>
-        {facts.map((f) => <div><dt>{t(lang, f.k)}</dt><dd>{val(f.v)}</dd></div>)}
+<Base lang={lang} path="/about/" title={t(lang, "about.title")} description={t(lang, "about.short1")}>
+  <World />
+  <section class="ab" data-theme="dark" aria-labelledby="ab-title">
+    <div class="ab__intro">
+      <h1 id="ab-title">{t(lang, "about.title")}</h1>
+      <p class="ab__lead">{t(lang, "about.short1")}</p>
+      <p>{t(lang, "about.short2")}</p>
+    </div>
+    <div class="ab__text">
+      <dl class="ab__facts">
+        {facts.map((f) => <div><dt>{t(lang, f.k)}</dt><dd>{f.v}</dd></div>)}
       </dl>
+      <a class="pill" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
     </div>
   </section>
 </Base>

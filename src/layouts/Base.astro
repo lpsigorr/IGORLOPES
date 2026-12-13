@@ -1,22 +1,26 @@
 ---
 import "../styles/base.css";
 import "../styles/site.css";
+import "../styles/play.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { LANGS, SITE, url, type Lang } from "../config";
-import { t } from "../i18n";
+import { t, tx } from "../i18n";
+import { fun, tips, type BuddyLine } from "../data/buddy";
+import { projects } from "../data/projects";
 import displayFont from "../assets/fonts/anybody-latin-standard-normal.woff2?url";
 import textFont from "../assets/fonts/hanken-grotesk-latin-wght-normal.woff2?url";
 
 interface Props {
   lang: Lang;
   path: string; // path after the language, e.g. "/work/star/"
+  buddy?: { text: string; mood: string }[]; // extra things the buddy says on this page, said first
   title?: string;
   description?: string;
   image?: string;
   footer?: boolean | "plain"; // "plain": only the last line, without the call to send a brief
 }
-const { lang, path, title, description = t(lang, "meta.home"), image, footer = true } = Astro.props;
+const { lang, path, title, description = t(lang, "meta.home"), image, footer = true, buddy = [] } = Astro.props;
 // Who this site is about, for search engines (home and About only)
 const person = {
   "@context": "https://schema.org", "@type": "Person",
@@ -27,12 +31,21 @@ const person = {
   knowsLanguage: ["pt", "fr", "nl", "en"],
   sameAs: [SITE.linkedin, SITE.instagram, SITE.github],
 };
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.title}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${t(lang, "hero.title")}`;
 const canonical = new URL(url(`/${lang}${path}`), Astro.site).href;
+// what the buddy tells, in this language, with the project each fact links to
+// what the buddy says on this page: tips for the page first, then true things about Igor (data/buddy.ts)
+const say = (b: BuddyLine) => {
+  const p = b.slug ? projects.find((q) => q.slug === b.slug) : null;
+  const href = p ? url(`/${lang}/work/${p.slug}/`) : b.page ? url(`/${lang}/${b.page}/`) : b.hash ? `#${b.hash}` : undefined;
+  return { text: tx(b.text, lang), mood: b.mood, href, label: b.label ? tx(b.label, lang) : p?.name };
+};
+const key = path === "/work/" ? "work" : path.startsWith("/work/") ? "case" : (path.replaceAll("/", "") as keyof typeof tips);
+const buddyLines = { tips: [...buddy, ...(tips[key] || []).map(say)], fun: fun.map(say) };
 const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.site).href; // every page has a picture when shared
 ---
 <!doctype html>
-<html lang={lang} data-theme="light">
+<html lang={lang} data-theme="light" data-loading={t(lang, "loading")} data-see={t(lang, "buddy.see")} data-ask={t(lang, "buddy.ask")}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,7 +61,8 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
   <meta property="og:type" content="website">
   <meta property="og:url" content={canonical}>
   <meta property="og:image" content={ogImage}>
-  {!image || image === "og/igor-lopes.jpg" ? <><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content={`${SITE.fullName}, ${t(lang, "hero.title")}`}></> : null}
+  {!image || image.startsWith("og/") ? <><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content={title || `${SITE.fullName}, ${t(lang, "hero.title")}`}></> : null}
+  <meta property="og:locale" content={{ en: "en_US", fr: "fr_BE", nl: "nl_BE" }[lang]}>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0C7C59">
   <link rel="icon" href={url("/favicon.ico")} sizes="48x48">
@@ -64,6 +78,8 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
       var c = document.documentElement.classList;
       c.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "is-still" : "is-moving");
       if (matchMedia("(hover: hover) and (pointer: fine)").matches) c.add("has-mouse");
+      // arriving through the pixel wave: start covered, so the page never flashes before the wave clears
+      try { if (sessionStorage.getItem("pw") && c.contains("is-moving")) c.add("pw-in"); } catch (e) {}
     })();
   </script>
 </head>
@@ -75,9 +91,11 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
   </main>
   {footer && <Footer lang={lang} cta={footer !== "plain"} />}
   <slot name="after" />
+  <script type="application/json" id="buddy-lines" set:html={JSON.stringify(buddyLines)} />
   <script>
     import "../scripts/engine";
     import "../scripts/fx";
+    import "../scripts/play";
   </script>
 </body>
 </html>

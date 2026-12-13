@@ -591,13 +591,6 @@
    1600
   ]
  },
- "sparx/app-memorize.webp": {
-  "w": 970,
-  "h": 449,
-  "v": [
-   640
-  ]
- },
  "sparx/app-menu.webp": {
   "w": 971,
   "h": 448,
@@ -608,13 +601,6 @@
  "sparx/app-reflex.webp": {
   "w": 974,
   "h": 451,
-  "v": [
-   640
-  ]
- },
- "sparx/app-rounds.webp": {
-  "w": 970,
-  "h": 446,
   "v": [
    640
   ]
@@ -661,11 +647,6 @@
   "v": [
    640
   ]
- },
- "sparx/mark-boxer.webp": {
-  "w": 700,
-  "h": 733,
-  "v": []
  },
  "sparx/mark-wordmark.webp": {
   "w": 1400,
@@ -905,6 +886,20 @@
   "h": 1600,
   "v": [
    640
+  ]
+ },
+ "igor/portrait.webp": {
+  "w": 1122,
+  "h": 1175,
+  "v": [
+   640
+  ]
+ },
+ "services/city.webp": {
+  "w": 3024,
+  "h": 1035,
+  "v": [
+   1280
   ]
  }
 }

@@ -1,21 +1,24 @@
 ---
+// Contact: the brief form (sent through Formspree, see SITE.formEndpoint), and the email address.
+// Coming from a service card (?topic=...), the matching topic is already picked.
 import Base from "../../../layouts/Base.astro";
+import World from "../../../components/World.astro";
 import { SITE, type Lang } from "../../../config";
 import { langPaths, t } from "../../../i18n";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
+const topics = ["web", "design", "film", "objects", "full", "unsure"] as const;
 ---
 <Base lang={lang} path="/contact/" title={t(lang, "contact.title")} description={t(lang, "contact.lead")} footer="plain">
-  <header class="page-head" data-theme="light">
-    <h1>{t(lang, "contact.title")}</h1>
-    <p>{t(lang, "contact.lead")}</p>
-  </header>
-  <section class="contact" data-theme="light">
-    <div class="contact__aside">
-      <p>{SITE.fullName}<br>{t(lang, "hero.title")}, {t(lang, "city")}</p>
-      <p class="contact__mail">{t(lang, "contact.or")}<br><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <World />
+  <section class="ct" data-theme="dark" aria-labelledby="ct-title">
+    <div class="ct__aside">
+      <h1 id="ct-title">{t(lang, "contact.title")}</h1>
+      <p class="ct__lead">{t(lang, "contact.lead")}</p>
+      <p class="ct__mail">{t(lang, "contact.or")}<br><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p class="ct__who">{SITE.fullName}<br>{t(lang, "hero.title")}, {t(lang, "city")}</p>
     </div>
-    <form method="post" action={SITE.formEndpoint || undefined} data-endpoint={SITE.formEndpoint}
+    <form class="ct__form" method="post" action={SITE.formEndpoint || undefined} data-endpoint={SITE.formEndpoint}
       data-sending={t(lang, "status.sending")} data-ok={t(lang, "status.ok")} data-error={t(lang, "status.error")} data-notready={t(lang, "status.notready")}>
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
       <div class="ff"><label for="f-name">{t(lang, "f.name")}</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
@@ -23,11 +26,7 @@ const lang = Astro.params.lang as Lang;
       <div class="ff"><label for="f-company">{t(lang, "f.company")}</label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
       <div class="ff"><label for="f-topic">{t(lang, "f.topic")}</label>
         <select id="f-topic" name="topic">
-          <option>{t(lang, "f.topic.design")}</option>
-          <option>{t(lang, "f.topic.web")}</option>
-          <option>{t(lang, "f.topic.film")}</option>
-          <option>{t(lang, "f.topic.objects")}</option>
-          <option>{t(lang, "f.topic.unsure")}</option>
+          {topics.map((k) => <option data-k={k}>{t(lang, `f.topic.${k}` as any)}</option>)}
         </select>
       </div>
       <div class="ff"><label for="f-message">{t(lang, "f.message")}</label><textarea id="f-message" name="message" required></textarea></div>
@@ -36,4 +35,11 @@ const lang = Astro.params.lang as Lang;
       <p class="form__note">{t(lang, "f.privacy")}</p>
     </form>
   </section>
+  <script>
+    // coming from a service card: pick its topic
+    const k = new URLSearchParams(location.search).get("topic");
+    const sel = document.getElementById("f-topic") as HTMLSelectElement | null;
+    const o = k && sel ? [...sel.options].find((x) => x.dataset.k === k) : null;
+    if (o && sel) sel.value = o.value;
+  </script>
 </Base>

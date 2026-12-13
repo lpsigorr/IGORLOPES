@@ -1,0 +1,79 @@
+/* The Work cards' reveal: the picture sits behind frosted glass (blurred), and when you reach it a wave
+   runs out from where the pointer came in. Ahead of the wave nothing changes; at the wave's front the
+   picture comes through in big mint-tinted pixels, which get smaller and smaller behind it, until the
+   picture is sharp. Canvas 2D, drawn cell by cell from a few pre-pixelated copies of the picture; it only
+   runs while a wave is moving. Use: const w = wave(img, canvas, src); w.play(x, y) with x, y from 0 to 1. */
+export type Wave = { play: (x: number, y: number) => Promise<void> };
+
+const BLOCKS = [44, 26, 15, 8, 4]; // pixel sizes, coarse to fine (css px)
+
+export function wave(canvas: HTMLCanvasElement, src: string): Wave {
+  const g = canvas.getContext("2d");
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+  let levels: HTMLCanvasElement[] = [], sharp: HTMLCanvasElement | null = null, W = 0, H = 0, dpr = 1, raf = 0;
+
+  const build = () => {
+    dpr = Math.min(1.5, devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const full = (draw: (c: CanvasRenderingContext2D) => void) => {
+      const c = document.createElement("canvas");
+      c.width = canvas.width; c.height = canvas.height;
+      const cg = c.getContext("2d")!;
+      draw(cg);
+      return c;
+    };
+    sharp = full((c) => c.drawImage(img, 0, 0, canvas.width, canvas.height));
+    levels = BLOCKS.map((b) => {
+      const sw = Math.max(1, Math.ceil(W / b)), sh = Math.max(1, Math.ceil(H / b));
+      const s = document.createElement("canvas");
+      s.width = sw; s.height = sh;
+      s.getContext("2d")!.drawImage(img, 0, 0, sw, sh);
+      return full((c) => { c.imageSmoothingEnabled = false; c.drawImage(s, 0, 0, sw * b * dpr, sh * b * dpr); });
+    });
+  };
+
+  const ready = () => new Promise<boolean>((res) => {
+    if (img.complete && img.naturalWidth) return res(true);
+    img.onload = () => res(true);
+    img.onerror = () => res(false);
+  });
+
+  return {
+    async play(ox, oy) {
+      if (!g || !(await ready())) return;
+      if (!sharp || canvas.clientWidth !== W || canvas.clientHeight !== H) build();
+      cancelAnimationFrame(raf);
+      const cell = 16, cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+      const px = ox * W, py = oy * H;
+      const D = Math.max(Math.hypot(px, py), Math.hypot(W - px, py), Math.hypot(px, H - py), Math.hypot(W - px, H - py));
+      const band = Math.max(160, D * 0.6), dur = 1400;
+      const t0 = performance.now();
+      return new Promise((res) => {
+        const frame = (now: number) => {
+          let p = Math.min(1, (now - t0) / dur);
+          p = 1 - Math.pow(1 - p, 1.6);
+          const front = p * (D + band);
+          g.clearRect(0, 0, canvas.width, canvas.height);
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const cx = c * cell + cell / 2, cy = r * cell + cell / 2;
+            const t = (front - Math.hypot(cx - px, cy - py)) / band;
+            if (t <= 0) continue;
+            const sx = c * cell * dpr, sy = r * cell * dpr, s = cell * dpr + 1;
+            if (t >= 1) { g.drawImage(sharp!, sx, sy, s, s, sx, sy, s, s); continue; }
+            const lv = levels[Math.min(levels.length - 1, Math.floor(t * levels.length))];
+            g.drawImage(lv, sx, sy, s, s, sx, sy, s, s);
+            // the front glows mint
+            const glow = (1 - t) * 0.55;
+            if (glow > 0.02) { g.fillStyle = `rgba(124, 229, 119, ${glow.toFixed(3)})`; g.fillRect(sx, sy, s, s); }
+          }
+          if (p < 1) raf = requestAnimationFrame(frame);
+          else { raf = 0; res(); }
+        };
+        raf = requestAnimationFrame(frame);
+      });
+    },
+  };
+}

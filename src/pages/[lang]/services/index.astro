@@ -1,0 +1,40 @@
+---
+// Services: what Igor can do for you, in five plain cards of glass, under a banner of a city at night (Igor's photo). No prices: everything is on demand,
+// so each card asks for it through the contact form (with the topic picked) and shows real examples.
+import Base from "../../../layouts/Base.astro";
+import World from "../../../components/World.astro";
+import { media } from "../../../config";
+import { services } from "../../../data/services";
+import { projects } from "../../../data/projects";
+import { url, type Lang } from "../../../config";
+import { langPaths, t, tx } from "../../../i18n";
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const ex = (slug: string) => projects.find((p) => p.slug === slug)!;
+---
+<Base lang={lang} path="/services/" title={t(lang, "services.title")} description={t(lang, "services.lead")}>
+  <World />
+  <header class="ph ph--city" data-theme="dark" style={`--city:url(${media("services/city.1280.webp")});--city-big:url(${media("services/city.webp")})`}>
+    <h1>{t(lang, "services.title")}</h1>
+    <p>{t(lang, "services.lead")}</p>
+  </header>
+  <section class="svc" data-theme="dark" aria-label={t(lang, "services.title")}>
+    <ul class="svc__list">
+      {services.map((s) => (
+        <li class={`svc__card svc__card--${s.id}`}>
+          <h2>{tx(s.title, lang)}</h2>
+          <p class="svc__text">{tx(s.text, lang)}</p>
+          <ul class="svc__items">{s.items.map((it) => <li>{tx(it, lang)}</li>)}</ul>
+          <p class="svc__ex"><span>{t(lang, "services.examples")}</span>
+            {s.examples.map((slug, i) => <>{i ? ", " : " "}<a href={url(`/${lang}/work/${slug}/`)} data-load data-load-name={ex(slug).name}>{ex(slug).name}</a></>)}
+          </p>
+          <a class="svc__ask pill" href={url(`/${lang}/contact/?topic=${s.topic}`)}><span>{t(lang, "services.ask")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+        </li>
+      ))}
+    </ul>
+    <div class="svc__end">
+      <p>{t(lang, "services.unsure")}</p>
+      <a class="pill" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+    </div>
+  </section>
+</Base>

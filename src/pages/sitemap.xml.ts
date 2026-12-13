@@ -4,7 +4,7 @@ import { LANGS, url } from "../config";
 import { pages } from "../data/projects";
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = ["/", "/work/", "/lab/", "/about/", "/contact/", ...pages.map((p) => `/work/${p.slug}/`)];
+  const paths = ["/", "/work/", "/services/", "/about/", "/contact/", ...pages.map((p) => `/work/${p.slug}/`)];
   const abs = (lang: string, path: string) => new URL(url(`/${lang}${path}`), site).href;
   const body = paths.flatMap((path) => LANGS.map((lang) => `  <url>
     <loc>${abs(lang, path)}</loc>

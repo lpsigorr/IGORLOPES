@@ -1,13 +1,19 @@
 ---
-import Base from "../../../layouts/Base.astro";
-import LabGrid from "../../../components/LabGrid.astro";
-import { langPaths, t } from "../../../i18n";
-import type { Lang } from "../../../config";
+// The Lab now lives at the bottom of the Work page. This old address sends visitors there.
+import { url, type Lang } from "../../../config";
+import { langPaths } from "../../../i18n";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
+const to = url(`/${lang}/work/#lab`);
+const canonical = new URL(url(`/${lang}/work/`), Astro.site).href; // where search engines should send this old address
 ---
-<Base lang={lang} path="/lab/" title={t(lang, "lab.title")} description={t(lang, "lab.lead")}>
-  <div class="lab-page" data-theme="dark">
-    <LabGrid lang={lang} heading="h1" />
-  </div>
-</Base>
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <link rel="canonical" href={canonical}>
+  <meta http-equiv="refresh" content={`0; url=${to}`}>
+  <title>Lab</title>
+</head>
+<body><a href={to}>Lab</a></body>
+</html>

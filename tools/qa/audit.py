@@ -4,7 +4,7 @@ display text leaving the screen, tiny text, small tap targets."""
 import sys, asyncio, json
 from playwright.async_api import async_playwright
 B = 'http://localhost:4321'
-SLUGS = ['star','sparx','number-one','prolux','ehb-arcade','world-without-bees','eregum','silo','mordida','cigusic','tame-impala']
+SLUGS = ['star','sparx','number-one','prolux','ehb-arcade','dead-woods','world-without-bees','silo','mordida','tame-impala']
 PAGES = ['/', '/work/', '/lab/', '/about/', '/contact/'] + [f'/work/{s}/' for s in SLUGS]
 VIEWS = [(320,568),(360,740),(390,844),(430,932),(844,390),(768,1024),(1024,768),(1280,720),(1366,768),(1440,900),(1920,1080),(2560,1440)]
 LANGS = ['en','fr','nl']
@@ -24,7 +24,7 @@ JS = r"""
     if (inSeq(el) || !vis(el)) return;
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1.5 || r.left < -1.5) {
-      if (el.closest('.sr-only, .skip, .flood, .giant')) return;
+      if (el.closest('.sr-only, .skip, .flood, .giant, .bento__bg, .hx__bg, .hx__giant, .buddy, .ld, .ls__track, .card__blur, .lm, .foot__giant')) return;
       if (el.style.transform && el.parentElement && /hidden|clip/.test(getComputedStyle(el.parentElement).overflowX)) return; // settling inside its frame
       out.push(['off-screen-x', path(el)+' L'+Math.round(r.left)+' R'+Math.round(r.right)+' vw'+vw]);
     }
@@ -55,7 +55,7 @@ JS = r"""
     if (inSeq(el) || !vis(el)) return;
     if (el.closest('.sr-only, .skip, .giant, .browser__bar')) return;
     const s = getComputedStyle(el);
-    if ((s.overflowX==='hidden'||s.overflowX==='clip') && !el.querySelector(':scope > .lamp') && !el.querySelector('img[style*="scale"], img[style*="matrix"]') && el.scrollWidth > el.clientWidth + 1) out.push(['text-cut', path(el)]);
+    if ((s.overflowX==='hidden'||s.overflowX==='clip') && !el.querySelector(':scope > .lamp') && !el.querySelector('.card__blur') && !el.querySelector('img[style*="scale"], img[style*="matrix"]') && el.scrollWidth > el.clientWidth + 1) out.push(['text-cut', path(el)]);
     const fs = parseFloat(s.fontSize);
     if (el.childNodes.length && [...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()) && fs < 11.5) out.push(['tiny-text', path(el)+' '+fs.toFixed(1)+'px']);
   });
@@ -97,7 +97,8 @@ async def main():
               for lang in LANGS:
                   for pa in PAGES:
                       u = '/' if (lang == 'en' and pa == '/') else f'/{lang}{pa}'
-                      if flt and flt not in u and flt not in f'{w}x{h}': continue
+                      if flt == 'HOME' and pa != '/': continue
+                      if flt and flt != 'HOME' and flt not in u and flt not in f'{w}x{h}': continue
                       if lang != 'en' and (w,h) not in [(320,568),(390,844),(1024,768),(1440,900)]: continue
                       errs.clear()
                       await pg.goto(B+u, wait_until='load'); await pg.wait_for_timeout(350)

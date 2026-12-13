@@ -1,0 +1,7 @@
+---
+// The shared background of the dark pages: the slow green shader (scripts/gl/mesh.ts) under a veil
+// that darkens it a little, so text and pictures on top stay easy to read.
+interface Props { veil?: number }
+const { veil = 0.45 } = Astro.props;
+---
+<div class="world" aria-hidden="true" style={`--veil:${veil}`}><canvas data-mesh data-dim></canvas><i class="world__veil"></i></div>
