@@ -1,7 +1,8 @@
 /* The Work page: all the cases as frosted glass cards, then the Lab as two drifting rows.
-   - A card's picture sits behind frosted glass. Reach it (pointer, keyboard focus, or on a phone when it
-     scrolls into view) and a pixel wave clears it from where you came in (fx/wave.ts). Leave and it frosts
-     over again. With a mouse the card also tilts towards the pointer, with a moving shine.
+   - A card's picture sits behind frosted glass until the card comes into view; then a pixel wave clears it
+     (fx/wave.ts) and it stays clear, so the pictures can be scanned without hovering each one. Pointing at a
+     card (or focusing it) before that clears it from where the pointer came in. With a mouse the card also
+     tilts towards the pointer, with a moving shine.
    - Lab: two rows drifting in opposite directions; drag or throw them, scrolling pushes them.
    - Everything rises into place once as it comes on screen.
    Reduced motion: no wave, the frost just fades; rows scroll by hand. */
@@ -9,46 +10,45 @@ import { wave } from "./fx/wave";
 import { reduceMotion, finePointer } from "./gl/gl";
 
 export function cards() {
+  let shown = 0; // cards cleared by coming into view, to stagger the ones that arrive together
   document.querySelectorAll<HTMLElement>("[data-card]").forEach((card) => {
     const a = card.querySelector<HTMLElement>("a")!;
     const media = card.querySelector<HTMLElement>(".card__media")!;
     const fx = card.querySelector<HTMLCanvasElement>(".card__fx");
     const src = card.dataset.src || "";
     const w = fx && src && !reduceMotion ? wave(fx, src) : null;
-    let inside = false, busy = false;
+    let busy = false;
     const enter = (x: number, y: number) => {
-      inside = true;
       if (card.classList.contains("is-clear") || busy) return;
       if (!w || !fx) { card.classList.add("is-clear"); return; }
       busy = true;
       fx.style.opacity = "1";
       w.play(x, y).then(() => {
         busy = false;
-        if (inside) {
-          card.classList.add("is-clear");
-          requestAnimationFrame(() => fx.getContext("2d")?.clearRect(0, 0, fx.width, fx.height));
-        } else fx.style.opacity = "0";
+        // the picture underneath turns sharp at once (no blur-to-sharp fade, which read as a second flash),
+        // then the wave's canvas, now showing the same sharp picture, fades away over it
+        card.classList.add("is-snap", "is-clear");
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          fx.style.opacity = "0";
+          card.classList.remove("is-snap");
+          setTimeout(() => fx.getContext("2d")?.clearRect(0, 0, fx.width, fx.height), 500);
+        }));
       });
-    };
-    const leave = () => {
-      inside = false;
-      if (!finePointer) return; // on a phone a card stays clear once revealed
-      card.classList.remove("is-clear");
-      if (fx && !busy) fx.style.opacity = "0";
     };
     const local = (e: PointerEvent) => {
       const r = media.getBoundingClientRect();
       return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
     };
     a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { const [x, y] = local(e); enter(x, y); } });
-    a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") leave(); });
     a.addEventListener("focus", () => enter(0.5, 0.5));
-    a.addEventListener("blur", leave);
-    if (!finePointer) {
-      // phones: the card clears when it is well on screen, from the bottom up
-      new IntersectionObserver(([en], io) => { if (en.isIntersecting) { enter(0.5, 1); io.disconnect(); } }, { threshold: 0.6 }).observe(card);
-      return;
-    }
+    // well on screen: it clears from the bottom up (cards arriving together go one after the other)
+    new IntersectionObserver(([en], io) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      const wait = Math.min(shown++, 3) * 220;
+      setTimeout(() => { enter(0.5, 1); shown = Math.max(0, shown - 1); }, wait);
+    }, { threshold: 0.55 }).observe(card);
+    if (!finePointer) return;
     if (reduceMotion) return;
     // tilt and shine
     let rx = 0, ry = 0, tx = 0, ty = 0, raf = 0, on = false;
@@ -71,11 +71,22 @@ export function cards() {
 }
 
 function marquee() {
-  // two rows drift in opposite directions; scrolling pushes them, the pointer over a row slows it,
-  // and a row can be dragged and thrown (mouse or finger). Reduced motion: rows scroll by hand.
+  // two rows drift in opposite directions; scrolling pushes them, and a row can be dragged and thrown (mouse or
+  // finger). They stop under the pointer, while a card in them has keyboard focus, and for good with the pause
+  // button (moving content needs a way to stop it). Reduced motion: rows scroll by hand.
   const box = document.querySelector<HTMLElement>("[data-marquee]");
   if (!box) return;
-  if (reduceMotion) { box.classList.add("is-static"); return; }
+  const pauseBtn = document.querySelector<HTMLButtonElement>(".lm__pause");
+  if (reduceMotion) { box.classList.add("is-static"); pauseBtn?.remove(); return; }
+  let paused = false;
+  pauseBtn?.addEventListener("click", () => {
+    paused = !paused;
+    pauseBtn.classList.toggle("is-paused", paused);
+    pauseBtn.querySelector("span")!.textContent = (paused ? pauseBtn.dataset.play : pauseBtn.dataset.pause) || "";
+  });
+  let focused = false;
+  box.addEventListener("focusin", () => { focused = true; });
+  box.addEventListener("focusout", () => { focused = false; });
   const rows = Array.from(box.querySelectorAll<HTMLElement>(".lm__row")).map((el) => ({
     el, dir: Number(el.dataset.dir) || 1, x: 0, w: 0, speed: 1, hover: false, drag: false, sx: 0, ox: 0, v: 0, lx: 0, lt: 0, moved: 0,
   }));
@@ -109,9 +120,11 @@ function marquee() {
     push *= Math.exp(-4 * dt);
     rows.forEach((r) => {
       if (!r.drag) {
-        r.speed += ((r.hover ? 0.12 : 1) - r.speed) * Math.min(1, dt * 4);
+        // stopping (pointer, focus, pause) settles to a full stop in a quarter of a second; going again eases in
+        if (r.hover || paused || focused) { r.speed = Math.max(0, r.speed - dt * 4); r.v *= Math.exp(-10 * dt); }
+        else r.speed += (1 - r.speed) * Math.min(1, dt * 4);
         r.v *= Math.exp(-3 * dt);
-        r.x += (r.dir * 34 * r.speed + r.v) * dt + r.dir * push * dt * 2.2;
+        r.x += (r.dir * 34 * r.speed + r.v) * dt + (paused ? 0 : r.dir * push * dt * 2.2);
       }
       if (r.w) { r.x = ((r.x % r.w) + r.w) % r.w - r.w; }
       r.el.style.transform = `translate3d(${r.x.toFixed(2)}px, 0, 0)`;

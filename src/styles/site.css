@@ -280,9 +280,6 @@ img[src*="/deadwoods/"], video[data-key="dead-woods"] { image-rendering: pixelat
 @media (max-width: 899px) { .contact { grid-template-columns: minmax(0, 1fr); } .contact form { grid-column: 1 / -1; } }
 
 /* ---------- 404 ---------- */
-.lost { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 2rem; background: var(--accent); color: var(--cream); padding: var(--side); }
-.lost a { display: inline-block; padding: .6rem; font-weight: 600; text-underline-offset: .25em; }
-.lost h1 { font-family: var(--display); font-weight: 900; font-stretch: 55%; text-transform: uppercase; font-size: clamp(4rem, 14vw, 14rem); line-height: .8; }
 
 /* ---------- cursor: always visible ----------
    The engine looks at what is under the pointer: on light backgrounds the dot is jet black,
@@ -330,9 +327,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 390; pointer-even
 .page-head { background-size: calc((100% - 2 * var(--side)) / 12) 100%; }
 
 /* green surfaces: lit from the top left, falling into shade */
-.work, .foot, .lost { background: radial-gradient(120% 90% at 8% 0%, var(--accent-hi) 0%, var(--accent) 38%, var(--accent-deep) 100%); }
+.work, .foot { background: radial-gradient(120% 90% at 8% 0%, var(--accent-hi) 0%, var(--accent) 38%, var(--accent-deep) 100%); }
 .flood { background: radial-gradient(120% 90% at 8% 0%, var(--accent-hi) 0%, var(--accent) 38%, var(--accent-deep) 100%); }
-.work, .foot, .lost, .flood { background-color: var(--accent); } /* the header and the cursor read this colour */
+.work, .foot, .flood { background-color: var(--accent); } /* the header and the cursor read this colour */
 
 /* dark surfaces carry a lamp: a soft green light that follows the hand (and drifts on its own on phones) */
 [data-lamp] { position: relative; isolation: isolate; overflow: clip; }

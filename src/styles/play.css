@@ -93,6 +93,7 @@ html .top .top__menu {
 .top__menu i::before { top: -5px; }
 .top__menu i::after { top: 5px; }
 .top__menu[aria-expanded="true"] i { background: transparent; }
+.top__navlang { display: none; }
 .top__menu[aria-expanded="true"] i::before { transform: translateY(5px) rotate(45deg); }
 .top__menu[aria-expanded="true"] i::after { transform: translateY(-5px) rotate(-45deg); }
 @media (max-width: 1120px) {
@@ -106,9 +107,13 @@ html .top .top__menu {
     background: linear-gradient(to top, rgba(3, 18, 14, .92) 0%, rgba(3, 18, 14, .78) 55%, rgba(3, 18, 14, 0) 100%); }
   html.menu-open .top { background: none; }
   html .hx__foot { bottom: calc(var(--bar) + .8rem); }
-  html .hx__copy { display: none; } /* phones: the name, the cube and the bar are enough on the first screen */
+  html .hx__line { display: none; } /* phones: the name, the cube and the bar are enough on the first screen (the hidden h1 stays) */
   body { padding-bottom: var(--bar); }
-  html .top .top__cta { display: none; }
+  /* the bar: the mark, "Start a project" and the menu; the languages move into the open menu */
+  html .top .top__lang { display: none; }
+  html .top .top__cta { display: inline-flex; gap: .5rem; padding: 0 .3rem 0 1rem; font-size: .8rem; }
+  html .top .top__cta span { display: inline; }
+  html .top .top__cta i { width: 2.05rem; height: 2.05rem; }
   html .top .top__menu { display: inline-flex; }
   html .top .top__nav { display: none; }
   html.menu-open .top .top__nav {
@@ -132,6 +137,10 @@ html .top .top__menu {
     background-size: 1.05rem; background-position: center; background-repeat: no-repeat;
   }
   html.menu-open .top .top__nav > a[aria-current="page"] { background: var(--mint); color: var(--night); border-color: var(--mint); }
+  html.menu-open .top .top__nav .top__navlang { display: flex; gap: .45rem; margin-top: .55rem; animation: menu-in .55s .18s var(--spring) both; }
+  .top__navlang a { display: grid; place-items: center; flex: 1; height: 3rem; border-radius: 999px; border: 1px solid var(--glass-edge); background: rgba(244, 255, 199, .06);
+    color: var(--cream); text-decoration: none; font-family: var(--display); font-weight: 800; font-stretch: 72%; font-size: .95rem; }
+  .top__navlang a[aria-current="true"] { background: var(--mint); color: var(--night); border-color: var(--mint); }
   html.menu-open .top .top__nav .top__navfoot { display: block; margin: .8rem 0 0; font-size: .9rem; color: var(--muted); animation: menu-in .55s .2s var(--spring) both; }
   html.menu-open .top .top__navfoot a { margin: 0; padding: .4rem 0; display: inline-block; color: var(--mint); font-weight: 600; }
   /* the footer, shortened: who, and how to reach Igor */
@@ -266,6 +275,15 @@ html .top .top__menu {
 .ls { position: relative; padding: clamp(5rem, 9vw, 8rem) 0 clamp(4rem, 8vw, 7rem); color: var(--cream); }
 .ls__head { display: grid; grid-template-columns: auto minmax(0, 32ch) 1fr; align-items: end; gap: 1rem 2.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
 .ls__head p { font-size: .95rem; line-height: 1.45; color: var(--muted); padding-bottom: .4rem; }
+/* the Lab rows' pause button: a small glass capsule, a pause mark that turns into a play mark */
+.lm__pause { justify-self: end; align-self: end; display: inline-flex; align-items: center; gap: .55rem; height: 2.75rem; padding: 0 1.05rem 0 .4rem; border-radius: 999px;
+  border: 1px solid var(--glass-line, rgba(255, 255, 255, .16)); background: rgba(10, 30, 22, .55); color: var(--cream); cursor: pointer;
+  font-family: var(--display); font-weight: 800; font-stretch: 72%; font-size: .85rem; text-transform: uppercase; letter-spacing: .02em; }
+.lm__pause i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mint); }
+.lm__pause i::before { content: ""; width: .55rem; height: .7rem; border-inline: .2rem solid var(--night); box-sizing: border-box; }
+.lm__pause.is-paused i::before { width: 0; height: 0; border-style: solid; border-width: .36rem 0 .36rem .58rem; border-color: transparent transparent transparent var(--night); margin-left: .15rem; }
+.lm__pause:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+@media (hover: hover) { .lm__pause:hover { background: rgba(10, 30, 22, .8); } }
 .ls__all { justify-self: end; }
 .lm { --lh: clamp(10rem, 16vw, 15rem); --g: clamp(.8rem, 1.3vw, 1.2rem); display: grid; gap: var(--g); overflow: hidden; padding: .4rem 0 1rem; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .lm:active { cursor: grabbing; }
@@ -331,7 +349,7 @@ body:has(.world) .foot { background: transparent; }
 .foot__cta p { grid-area: p; max-width: 24ch; font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.3; text-wrap: balance; }
 html .foot .foot__big { grid-area: big; justify-self: end; font-family: var(--display); font-weight: 900; font-stretch: 55%; text-transform: uppercase; font-size: clamp(3rem, 8vw, 8.5rem); line-height: .85; color: var(--cream); text-decoration: none; transition: color .3s; }
 @media (hover: hover) { html .foot .foot__big:hover { color: var(--mint); } }
-.foot__mail { grid-area: mail; justify-self: end; color: var(--muted); font-size: .95rem; text-underline-offset: .3em; }
+.foot__mail { grid-area: mail; justify-self: end; display: inline-block; padding: .55rem 0; color: var(--muted); font-size: .95rem; text-underline-offset: .3em; }
 @media (hover: hover) { .foot__mail:hover { color: var(--cream); } }
 .foot__map { display: grid; grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr)); gap: 2.5rem 2rem; margin-top: clamp(4rem, 8vw, 7rem); padding-top: 2.5rem; border-top: 1px solid var(--glass-edge); }
 .foot__about { display: grid; gap: .6rem; align-content: start; font-size: .9rem; color: var(--muted); max-width: 30ch; }
@@ -406,7 +424,7 @@ html .foot .foot__line { margin-top: 3.5rem; padding: 1.2rem 0; border-top: 1px 
   background: var(--night); color: var(--mint); font-family: var(--display); font-weight: 800; font-stretch: 72%; font-size: .82rem; text-transform: uppercase;
 }
 @media (hover: hover) { .buddy__say a:hover { background: #0E7C5A; color: var(--pale); } }
-.is-still .buddy { left: auto; top: auto; right: 1rem; bottom: 1rem; transform: none !important; }
+.is-still .buddy { left: auto; top: auto; right: 1rem; bottom: calc(var(--bar, 0px) + 1rem); transform: none !important; }
 @media print { .buddy { display: none; } }
 
 /* ================= the loader ================= */
@@ -524,7 +542,14 @@ html .cur .cur__label, html .cur.on-dark .cur__label, html .cur.on-media .cur__l
 
 /* ================= home: the end ================= */
 .endx { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 34rem; display: grid; place-items: end center; padding: 0 var(--side) clamp(2rem, 8vh, 5rem); }
+.endx__box { position: relative; z-index: 2; display: grid; justify-items: center; gap: 1.1rem; text-align: center; }
+.endx__line { margin: 0; font-family: var(--display); font-weight: 900; font-stretch: 60%; text-transform: uppercase; line-height: .9; font-size: clamp(2.2rem, 5.5vw, 4.6rem); color: var(--cream); text-shadow: 0 6px 30px rgba(0, 0, 0, .45); }
+.endx__ways { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin: 0; }
 .endx__go { position: relative; z-index: 2; height: 3.4rem; font-size: 1.05rem; padding-inline: 1.5rem .45rem; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .7); }
+/* the second way out: the same capsule in dark glass */
+.pill--glass { background: rgba(10, 30, 22, .62); color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 18px 40px -14px rgba(0, 0, 0, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pill--glass i { background: var(--mint); color: var(--night); }
+@media (hover: hover) { .pill--glass:hover { background: rgba(10, 30, 22, .85); } }
 
 /* ================= the buddy, floating on the right ================= */
 .buddy__hit {
@@ -539,6 +564,8 @@ html .cur .cur__label, html .cur.on-dark .cur__label, html .cur.on-media .cur__l
   .buddy__say { width: min(15.5rem, 64vw); }
   .hx.is-face .hx__copy { opacity: 0; transition: opacity .6s; }
   .endx { place-items: end start; padding-bottom: calc(var(--bar, 0px) + 1.25rem); }
+  .endx__box { justify-items: start; text-align: left; }
+  .endx__ways { justify-content: flex-start; }
 
 }
 
@@ -567,6 +594,8 @@ html .cur .cur__label, html .cur.on-dark .cur__label, html .cur.on-media .cur__l
 .card__pic { position: relative; }
 .card__fx { z-index: 1; opacity: 0; transition: opacity .45s; }
 .card .card__fx[style*="opacity: 1"] { transition: none; }
+/* the end of a wave: the picture goes sharp in one step under the canvas (see scripts/work.ts) */
+.card.is-snap .card__img, .card.is-snap .card__pic::after, .cs__cover.is-snap .cs__media { transition: none; }
 
 /* ================= services ================= */
 .svc { padding: 0 var(--side) clamp(5rem, 9vw, 8rem); color: var(--cream); }
@@ -742,7 +771,8 @@ html.pw-in body::before { content: ""; position: fixed; inset: 0; z-index: 21474
 .cs__media { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter .8s var(--ease); }
 .cs__cover.is-whole .cs__media { object-fit: contain; }
 .cs__cover:not(.is-clear) img.cs__media { filter: blur(18px) saturate(1.3) brightness(.9); }
-.cs__fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; pointer-events: none; }
+.cs__fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .45s; }
+.cs__fx[style*="opacity: 1"] { transition: none; }
 /* the brief, what was made, the result: three tiles */
 .cs__facts { padding: 0 var(--side) clamp(2.5rem, 6vw, 5rem); }
 .cs__facts ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(.75rem, 1.2vw, 1.15rem); margin: 0; padding: 0; list-style: none; }
@@ -828,3 +858,6 @@ html.menu-open .buddy * { pointer-events: none !important; }
 @media (max-width: 759px) {
   html .top .top__lang a { line-height: 2.75rem; min-width: 2.75rem; text-align: center; padding: 0 .55rem; }
 }
+/* small phones: the bar still fits (the CTA drops its arrow, then the menu its word) */
+@media (max-width: 379px) { html .top .top__cta i { display: none; } html .top .top__cta { padding: 0 1rem; } }
+@media (max-width: 339px) { html .top .top__menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }

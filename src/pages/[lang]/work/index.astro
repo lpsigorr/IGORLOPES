@@ -62,6 +62,9 @@ const rows = [items.slice(0, half), items.slice(half)];
     <div class="ls__head">
       <h2 id="ls-title">{t(lang, "lab.title")}</h2>
       <p>{t(lang, "lab.lead")}</p>
+      <button class="lm__pause" type="button" data-play={t(lang, "lab.play")} data-pause={t(lang, "lab.pause")}>
+        <i aria-hidden="true"></i><span>{t(lang, "lab.pause")}</span><span class="sr-only"> ({t(lang, "lab.pauseAria")})</span>
+      </button>
     </div>
     <div class="lm" data-marquee data-cursor={t(lang, "lab.drag")}>
       {rows.map((row, r) => (

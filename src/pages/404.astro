@@ -1,8 +1,10 @@
 ---
-// Shown for any address that does not exist. It reads the language from the address (/fr/..., /nl/...).
+// Shown for any address that does not exist, in the site's look: the dark green, the fold mark, a big 404 and the
+// two ways on (home, the work). It reads the language from the address (/fr/..., /nl/...), else the browser's.
 import "../styles/base.css";
 import "../styles/site.css";
 import { url } from "../config";
+const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 <!doctype html>
 <html lang="en">
@@ -13,23 +15,58 @@ import { url } from "../config";
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0C7C59">
   <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml">
+  <link rel="icon" href={url("/favicon.ico")} sizes="any">
 </head>
-<body>
-  <main class="lost">
+<body class="nf">
+  <main class="nf__main">
+    <a class="nf__mark" id="lost-mark" href={url("/en/")} aria-label="Igor Lopes">
+      <svg viewBox="15 15 102 102" aria-hidden="true"><path d="M15.0454 31.1363L41.8636 23.0908V76.7272L15.0454 92.8181V31.1363Z"/><path d="M52.5909 20.409L79.409 15.0454V68.6818L116.954 47.2272V84.7727L63.3181 116.954H15.0454V103.545L52.5909 82.0909V20.409Z"/></svg>
+      <span>Igor Lopes</span>
+    </a>
+    <p class="nf__code" aria-hidden="true">404</p>
     <h1 id="lost-title">Nothing here.</h1>
-    <p><a id="lost-home" href={url("/en/")}>Back home</a></p>
+    <p class="nf__line" id="lost-line">This page doesn't exist, or it has moved.</p>
+    <p class="nf__ways">
+      <a class="nf__pill" id="lost-home" href={url("/en/")}><span>Back home</span><i set:html={arrow}></i></a>
+      <a class="nf__pill nf__pill--glass" id="lost-work" href={url("/en/work/")}><span>See my work</span><i set:html={arrow}></i></a>
+    </p>
   </main>
   <script is:inline define:vars={{ base: url("/") }}>
-    var words = { fr: ["Rien ici.", "Retour à l'accueil", "Page introuvable"], nl: ["Hier is niets.", "Terug naar home", "Pagina niet gevonden"] };
+    var words = {
+      en: ["Nothing here.", "This page doesn't exist, or it has moved.", "Back home", "See my work", "Page not found"],
+      fr: ["Rien ici.", "Cette page n'existe pas, ou elle a changé d'adresse.", "Retour à l'accueil", "Voir mes projets", "Page introuvable"],
+      nl: ["Hier is niets.", "Deze pagina bestaat niet, of ze is verhuisd.", "Terug naar home", "Bekijk mijn werk", "Pagina niet gevonden"]
+    };
     var lang = (location.pathname.slice(base.length).split("/")[0] || "").toLowerCase();
     if (!words[lang]) { var l = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = words[l] ? l : "en"; }
-    if (words[lang]) {
-      document.documentElement.lang = lang;
-      document.getElementById("lost-title").textContent = words[lang][0];
-      document.getElementById("lost-home").textContent = words[lang][1];
-      document.title = words[lang][2] + " | Igor Lopes";
-    }
-    document.getElementById("lost-home").href = base + lang + "/";
+    var w = words[lang], $ = function (id) { return document.getElementById(id); };
+    document.documentElement.lang = lang;
+    $("lost-title").textContent = w[0];
+    $("lost-line").textContent = w[1];
+    $("lost-home").querySelector("span").textContent = w[2];
+    $("lost-work").querySelector("span").textContent = w[3];
+    document.title = w[4] + " | Igor Lopes";
+    $("lost-home").href = $("lost-mark").href = base + lang + "/";
+    $("lost-work").href = base + lang + "/work/";
   </script>
+  <style>
+    .nf { margin: 0; min-height: 100vh; min-height: 100svh; color: #F6F4F1; font-family: "Hanken Grotesk", system-ui, sans-serif;
+      background: radial-gradient(90% 70% at 30% 20%, #2f6b40 0%, #154a2d 45%, #071a12 100%); background-color: #0b2a1b; }
+    .nf__main { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; align-content: center; justify-items: start; gap: 1.1rem; padding: 6rem clamp(1.25rem, 5vw, 4rem); max-width: 70rem; margin: 0 auto; }
+    .nf__mark { position: absolute; top: clamp(1rem, 3vw, 2.2rem); left: clamp(1.25rem, 5vw, 4rem); display: inline-flex; align-items: center; gap: .6rem; height: 2.9rem; padding: 0 1.15rem 0 .95rem;
+      border-radius: 999px; background: #7CE577; color: #0A1710; text-decoration: none; font-family: "Anybody", sans-serif; font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: 1.15rem; }
+    .nf__mark svg { width: 1.45rem; height: 1.45rem; fill: #0A1710; }
+    .nf__code { margin: 0; font-family: "Anybody", sans-serif; font-weight: 900; font-stretch: 52%; line-height: .8; font-size: clamp(7rem, 30vw, 22rem); color: #7CE577; letter-spacing: -.01em; }
+    .nf h1 { margin: 0; font-family: "Anybody", sans-serif; font-weight: 900; font-stretch: 55%; text-transform: uppercase; line-height: .9; font-size: clamp(2.6rem, 8vw, 6rem); }
+    .nf__line { margin: 0; max-width: 34ch; font-size: 1.1rem; line-height: 1.5; color: rgba(246, 244, 241, .78); }
+    .nf__ways { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 0; }
+    .nf__pill { display: inline-flex; align-items: center; gap: .65rem; height: 2.9rem; padding: 0 .35rem 0 1.15rem; border-radius: 999px; background: #F6F4F1; color: #0A1710; text-decoration: none;
+      font-family: "Anybody", sans-serif; font-weight: 800; font-stretch: 72%; font-size: .92rem; text-transform: uppercase; letter-spacing: .02em; transition: transform .3s, background .3s; }
+    .nf__pill i { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #0A1710; color: #7CE577; }
+    .nf__pill--glass { background: rgba(10, 30, 22, .55); color: #F6F4F1; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+    .nf__pill--glass i { background: #7CE577; color: #0A1710; }
+    .nf a:focus-visible { outline: 2px solid #F4FFC7; outline-offset: 3px; }
+    @media (hover: hover) { .nf__pill:hover { transform: translateY(-2px); } }
+  </style>
 </body>
 </html>

@@ -36,9 +36,9 @@ const ui = {
   },
 
   "hero.line": {
-    en: "I build things. Design, code, video, prototypes and products, from concept to launch.",
-    fr: "Je conçois et je fabrique. Design, code, vidéo, prototypes et produits, du concept au lancement.",
-    nl: "Ik bouw dingen. Design, code, video, prototypes en producten, van concept tot lancering.",
+    en: "Design, code, video and real products. One person, from idea to launch.",
+    fr: "Design, code, vidéo et vrais produits. Une seule personne, de l'idée au lancement.",
+    nl: "Design, code, video en echte producten. Eén persoon, van idee tot lancering.",
   },
   "hero.scroll": { en: "Scroll down", fr: "Faites défiler", nl: "Scroll naar beneden" },
   "hero.keep": { en: "Keep scrolling", fr: "Continuez à défiler", nl: "Blijf scrollen" },
@@ -57,7 +57,7 @@ const ui = {
   "hero.tap2": { en: "Keep clicking", fr: "Continuez", nl: "Blijf klikken" },
   "hero.tap3": { en: "Harder", fr: "Plus fort", nl: "Harder" },
   "hero.tap4": { en: "One more", fr: "Encore une fois", nl: "Nog één keer" },
-  "hero.tapAria": { en: "Click the cube to reveal Igor", fr: "Cliquez sur le cube pour découvrir Igor", nl: "Klik op de kubus om Igor te ontdekken" },
+  "hero.tapAria": { en: "Click me: click the cube to reveal Igor", fr: "Cliquez sur moi : cliquez sur le cube pour découvrir Igor", nl: "Klik op mij: klik op de kubus om Igor te ontdekken" },
   "story.title": { en: "Who I am", fr: "Qui je suis", nl: "Wie ik ben" },
   "work.lead": {
     en: "Brands, websites, products, games and installations. Each one taken from the idea to the finished thing.",
@@ -74,6 +74,7 @@ const ui = {
   "services.ask": { en: "Ask for a quote", fr: "Demander un devis", nl: "Offerte aanvragen" },
   "services.unsure": { en: "Not sure what you need? Write anyway, we'll figure it out together.", fr: "Vous ne savez pas encore ce qu'il vous faut ? Écrivez-moi quand même, on trouvera la solution ensemble.", nl: "Weet u nog niet wat u nodig hebt? Schrijf me toch, dan zoeken we het samen uit." },
   "end.see": { en: "See my work", fr: "Voir mes projets", nl: "Bekijk mijn werk" },
+  "end.line": { en: "Your idea could be next.", fr: "Votre idée pourrait être la prochaine.", nl: "Uw idee kan de volgende zijn." },
   "foot.email": { en: "Email", fr: "E-mail", nl: "E-mail" },
   "foot.d.identity": { en: "Design and identity", fr: "Design et identité", nl: "Design en identiteit" },
   "foot.d.film": { en: "Video and motion", fr: "Vidéo et motion design", nl: "Video en motion design" },
@@ -85,6 +86,9 @@ const ui = {
   "foot.d.packaging": { en: "Packaging", fr: "Emballage", nl: "Verpakking" },
   "lab.all": { en: "Open the Lab", fr: "Ouvrir le Lab", nl: "Open het Lab" },
   "lab.drag": { en: "Drag", fr: "Faites glisser", nl: "Sleep" },
+  "lab.pause": { en: "Pause", fr: "Pause", nl: "Pauzeren" },
+  "lab.play": { en: "Play", fr: "Lecture", nl: "Afspelen" },
+  "lab.pauseAria": { en: "the moving rows", fr: "le défilement des rangées", nl: "de bewegende rijen" },
   "me.hint": { en: "Move through him", fr: "Passez à travers", nl: "Beweeg erdoorheen" },
   "city": { en: "Brussels", fr: "Bruxelles", nl: "Brussel" },
 

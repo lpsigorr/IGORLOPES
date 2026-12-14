@@ -80,7 +80,13 @@ const words = (s: string) => {
 </section>
 
 <section class="endx" data-theme="dark" aria-label={SITE.fullName} data-aside={JSON.stringify([say(outro)])} data-aside-end>
-  <a class="endx__go pill" href={url(`/${lang}/work/`)}><span>{t(lang, "end.see")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+  <div class="endx__box">
+    <p class="endx__line">{t(lang, "end.line")}</p>
+    <p class="endx__ways">
+      <a class="endx__go pill" href={url(`/${lang}/work/`)}><span>{t(lang, "end.see")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+      <a class="endx__go pill pill--glass" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+    </p>
+  </div>
 </section>
 
 <script>

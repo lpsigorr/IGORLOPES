@@ -46,14 +46,14 @@ export const fun: BuddyLine[] = [
 export const tips: Record<"work" | "case" | "services" | "about" | "contact", BuddyLine[]> = {
   work: [
     { mood: "wow", text: {
-      en: "Every card starts frosted. Reach it and it clears in a wave of pixels.",
-      fr: "Chaque carte commence givrée. Approchez-vous et elle se dévoile dans une vague de pixels.",
-      nl: "Elke kaart begint mat. Kom dichterbij en ze wordt helder in een golf van pixels.",
+      en: "Every card starts frosted and clears in a wave of pixels as it comes into view.",
+      fr: "Chaque carte commence givrée et se dévoile dans une vague de pixels quand elle arrive à l'écran.",
+      nl: "Elke kaart begint mat en wordt helder in een golf van pixels zodra ze in beeld komt.",
     } },
     { mood: "think", hash: "lab", label: { en: "Go to the Lab", fr: "Aller au Lab", nl: "Naar het Lab" }, text: {
-      en: "Further down is the Lab: school projects and experiments. You can drag the rows.",
-      fr: "Plus bas, il y a le Lab : projets d'école et expériences. Les rangées se font glisser.",
-      nl: "Verderop staat het Lab: schoolprojecten en experimenten. Je kunt de rijen verslepen.",
+      en: "Further down is the Lab: school projects and experiments. You can drag the rows, or pause them.",
+      fr: "Plus bas, il y a le Lab : projets d'école et expériences. Les rangées se font glisser, ou se mettent en pause.",
+      nl: "Verderop staat het Lab: schoolprojecten en experimenten. Je kunt de rijen verslepen of pauzeren.",
     } },
     { mood: "laugh", text: {
       en: "Every project ends with the next one. Good luck stopping.",

@@ -19,8 +19,13 @@ function cover() {
   const go = () => {
     fx.style.opacity = "1";
     wave(fx, src).play(0.5, 0.55).then(() => {
-      fig.classList.add("is-clear");
-      requestAnimationFrame(() => { fx.getContext("2d")?.clearRect(0, 0, fx.width, fx.height); fx.style.opacity = "0"; });
+      // sharp underneath at once, then the canvas (same sharp picture) fades away: no second flash
+      fig.classList.add("is-snap", "is-clear");
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fx.style.opacity = "0";
+        fig.classList.remove("is-snap");
+        setTimeout(() => fx.getContext("2d")?.clearRect(0, 0, fx.width, fx.height), 500);
+      }));
     });
   };
   // after the page transition has cleared

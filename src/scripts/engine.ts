@@ -352,7 +352,7 @@ if (fine && !reduce) {
     const label = link?.getAttribute("data-cursor") || "";
     if (label) curLabel!.textContent = label;
     cur!.classList.toggle("has-label", !!label);
-    cur!.classList.toggle("is-typing", !!target.closest?.("input, textarea"));
+    cur!.classList.toggle("is-typing", !!target.closest?.("input, textarea, select"));
   }, { passive: true });
   root.addEventListener("pointerleave", () => cur!.classList.remove("is-on"));
   document.addEventListener("pointerdown", () => cur!.classList.add("is-down"));

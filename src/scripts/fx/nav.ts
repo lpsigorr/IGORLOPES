@@ -4,7 +4,7 @@ export function navBlob() {
   const nav = document.querySelector<HTMLElement>(".top__nav");
   const blob = nav?.querySelector<HTMLElement>(".top__blob");
   if (!nav || !blob) return;
-  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"));
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>(":scope > a"));
   const current = links.find((a) => a.getAttribute("aria-current") === "page") || null;
   const to = (a: HTMLAnchorElement | null) => {
     links.forEach((l) => l.classList.toggle("is-lit", l === a));

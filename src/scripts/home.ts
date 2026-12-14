@@ -23,7 +23,9 @@ function hero(f: Face) {
   const labels = (stage.dataset.taps || "").split("|");
   const j = new Jelly(canvas, { floor: 0 });
   if (!j.ok || !f.ok) { hx.classList.add("no-gl"); return; }
-  // the page only scrolls once the cube is burst (not with reduced motion, and not when coming back mid-page)
+  // the page only scrolls once the cube is burst (not with reduced motion, and not when coming back mid-page).
+  // Clicking it 4 times is the fun way; scrolling, swiping up, a scroll key or an in-page link bursts it at once,
+  // so nobody is ever stuck on the first screen.
   const lock = !reduceMotion && scrollY < 40 && !location.hash;
   if (lock) { document.documentElement.classList.add("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: true })); hx.classList.add("is-held"); }
 
@@ -45,17 +47,21 @@ function hero(f: Face) {
     // the cube's canvas goes away for good, and its loop with it
     setTimeout(() => { canvas.style.display = "none"; }, 900);
   };
-  // trying to scroll before the burst: the label shakes, so it's clear what to do
+  // trying to move on before the burst: it bursts, and the page is free
   if (lock) {
-    let lastNudge = 0;
-    const nudge = () => {
-      if (burst || performance.now() - lastNudge < 700) return;
-      lastNudge = performance.now();
-      pop(); j.kick(0.85, 1);
-    };
-    addEventListener("wheel", nudge, { passive: true });
-    addEventListener("touchmove", nudge, { passive: true });
-    addEventListener("keydown", (e) => { if ([" ", "ArrowDown", "PageDown", "End"].includes(e.key)) nudge(); });
+    const go = () => { if (!burst) explode(); };
+    addEventListener("wheel", (e) => { if (e.deltaY > 0) go(); }, { passive: true });
+    let ty = 0, onCube = false;
+    addEventListener("touchstart", (e) => { ty = e.touches[0]?.clientY ?? 0; onCube = !!(e.target as Element).closest?.(".hx__stage"); }, { passive: true });
+    // a swipe up anywhere but on the cube (dragging the cube spins it)
+    addEventListener("touchmove", (e) => { if (!onCube && ty - (e.touches[0]?.clientY ?? ty) > 24) go(); }, { passive: true });
+    addEventListener("keydown", (e) => {
+      if (!["ArrowDown", "PageDown", "End", " "].includes(e.key)) return;
+      if (e.key === " " && (e.target as Element).closest?.("a, button, input, textarea, select")) return;
+      go();
+    });
+    // the skip link, "Scroll down" and any other link within the page
+    document.addEventListener("click", (e) => { if ((e.target as Element).closest?.('a[href^="#"]')) go(); });
   }
   let dragging = false, lx = 0, ly = 0, moved = 0, lastT = 0;
   stage.addEventListener("click", () => {

@@ -1,8 +1,8 @@
 ---
 // The bar: four capsules. The mark (the fold mark and the name, on mint), the menu (dark glass, a pale pill slides under
 // the link you point at and rests on the current page), the languages, and the call to send a brief.
-// On phones the bar sits at the bottom of the screen, under the thumb: the mark, the languages and the menu button; the menu opens full screen as a stack of glass
-// rows (the current page in mint), with the email address under them.
+// On phones the bar sits at the bottom of the screen, under the thumb: the mark, the call to start a project and the menu
+// button; the menu opens full screen as a stack of glass rows (the current page in mint), the languages and the email under them.
 import { LANGS, SITE, url, type Lang } from "../config";
 import { t, LANG_NAMES } from "../i18n";
 interface Props { lang: Lang; path: string }
@@ -20,6 +20,11 @@ const here = (p: string) => path.startsWith(p) ? "page" : undefined;
     <a href={url(`/${lang}/services/`)} aria-current={here("/services/")}>{t(lang, "nav.services")}</a>
     <a href={url(`/${lang}/about/`)} aria-current={here("/about/")}>{t(lang, "nav.about")}</a>
     <a href={url(`/${lang}/contact/`)} aria-current={here("/contact/")}>{t(lang, "nav.contact")}</a>
+    <div class="top__navlang" role="group" aria-label={t(lang, "nav.lang")}>
+      {LANGS.map((l) => (
+        <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>
+      ))}
+    </div>
     <p class="top__navfoot">{t(lang, "contact.or")} <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
   </nav>
   <div class="top__tools">
