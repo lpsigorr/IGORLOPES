@@ -45,7 +45,17 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 addEventListener("scroll-go", (e) => {
   const { y, done } = (e as CustomEvent<{ y: number; done?: () => void }>).detail;
   if (lenis) lenis.scrollTo(y, { duration: 0.9, easing: easeInOut, lock: true, force: true, onComplete: () => done?.() });
-  else { window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); window.setTimeout(() => done?.(), reduce ? 0 : 650); }
+  else if (reduce) { window.scrollTo(0, y); done?.(); }
+  else {
+    // touch screens: our own glide, so it takes the same time everywhere (and we know when it ends)
+    const from = scrollY, t0 = performance.now(), ms = 520;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms);
+      window.scrollTo(0, from + (y - from) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick); else done?.();
+    };
+    requestAnimationFrame(tick);
+  }
 });
 // the home page may already be holding the scroll (see "scroll-lock" below)
 if (lenis && document.documentElement.classList.contains("is-locked")) lenis.stop();

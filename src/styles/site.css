@@ -198,15 +198,16 @@ html[data-theme="dark"] .top { color: var(--cream); }
 .game__stage { position: relative; width: 100%; aspect-ratio: var(--ar); background: #0d1a1f; overflow: hidden; }
 .game__stage:fullscreen { aspect-ratio: auto; width: 100%; height: 100%; }
 .game__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.game__play { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .7em;
-  padding: .55em 1.5em .6em 1.25em; border-radius: 999px; background: var(--accent); color: var(--cream);
-  font-family: var(--display); font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2.8rem); line-height: 1;
-  box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .7); transition: font-stretch .5s var(--ease), background-color .3s var(--ease), transform .5s var(--ease); }
-.game__play::before { content: ""; width: 0; height: 0; border-style: solid; border-width: .38em 0 .38em .62em; border-color: transparent transparent transparent currentColor; }
-.game__play:focus-visible { font-stretch: 82%; background: var(--accent-deep); }
-@media (hover: hover) { .game__play:hover { font-stretch: 82%; background: var(--accent-deep); } }
+/* the play button: the site's cream capsule, a mint play mark in a dark dot */
+.game__play { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .9rem;
+  height: clamp(3.4rem, 6vw, 4.6rem); padding: 0 1.6rem 0 .45rem; border-radius: 999px; background: var(--cream); color: var(--night); border: 0;
+  font-family: var(--display); font-weight: 800; font-stretch: 72%; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(1.1rem, 1.9vw, 1.6rem); line-height: 1;
+  box-shadow: 0 18px 44px -16px rgba(0, 0, 0, .75); transition: transform .45s var(--spring), background-color .3s; }
+.game__play::before { content: ""; flex: none; width: calc(clamp(3.4rem, 6vw, 4.6rem) - .9rem); aspect-ratio: 1; border-radius: 50%;
+  background: var(--night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%237CE577'/%3E%3C/svg%3E") center / 46% no-repeat; }
+@media (hover: hover) { .game__play:hover { transform: translate(-50%, calc(-50% - 2px)); background: var(--pale); } }
 .game__play:active { transform: translate(-50%, -50%) scale(.97); }
-.game__play:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.game__play:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
 .game__desktop { display: none; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: max-content; max-width: 88%;
   padding: .45rem .9rem; border-radius: 999px; background: rgba(43, 48, 58, .7); color: var(--cream); font-size: .9rem; text-align: center; }
 .game__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0d1a1f; }

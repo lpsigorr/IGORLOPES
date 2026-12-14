@@ -120,8 +120,8 @@ function story() {
   // One screen per line, its text in the middle. The line nearest the middle of the screen is lit (word by word);
   // the page always comes to rest on a line, never between two:
   // - computer: one wheel gesture (or arrow key, Page Down, Space) = one line, glided to; a hard flick can't skip any
-  // - phone: native scrolling with a snap on every line (CSS scroll-snap, scroll-snap-stop: always), and a gentle
-  //   settle on the nearest line if a swipe ends between two
+  // - phone: the page follows the finger, and on release glides to the next line (or back, for a tiny nudge):
+  //   a soft swipe is enough, a hard one still moves one line
   const blocks = Array.from(document.querySelectorAll<HTMLElement>(".st__b"));
   if (!blocks.length) return;
   const root = document.documentElement;
@@ -129,7 +129,6 @@ function story() {
   const count = hint?.querySelector("b");
   const end = document.querySelector<HTMLElement>(".endx");
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!reduceMotion && !fine) root.classList.add("snap-story");
 
   // where the page has to be for line i to sit in the middle of the screen (-1: the top, with the hero)
   const spot = (i: number) => { if (i < 0) return 0; const r = blocks[i].getBoundingClientRect(); return Math.round(scrollY + r.top + r.height / 2 - innerHeight / 2); };
@@ -139,8 +138,8 @@ function story() {
     return { at, d };
   };
   // the line to go to from here, one step in a direction; -1 = back up to the hero; null = past the story, scroll freely
-  const next = (dir: number) => {
-    const y = scrollY, n = blocks.length, last = spot(n - 1);
+  const next = (dir: number, y = scrollY) => {
+    const n = blocks.length, last = spot(n - 1);
     if (dir > 0) {
       if (y >= last - 2) return null;
       for (let i = 0; i < n; i++) if (spot(i) > y + 2) return i;
@@ -187,6 +186,45 @@ function story() {
     e.preventDefault();
     if (!busy) go(k);
   });
+
+  // a phone: inside the story the finger drives the page itself, so a swipe can never fly past a line
+  if (!fine && !reduceMotion) {
+    let y0 = 0, sy = 0, dir = 0, active = false, lastY = 0, lastT = 0, v = 0;
+    addEventListener("touchstart", (e) => {
+      active = false; dir = 0;
+      if (e.touches.length !== 1) return;
+      sy = lastY = e.touches[0].clientY; lastT = performance.now(); y0 = scrollY; v = 0;
+    }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (e.touches.length !== 1) { active = false; return; }
+      const cy = e.touches[0].clientY, now = performance.now();
+      v = (lastY - cy) / Math.max(8, now - lastT); lastY = cy; lastT = now;
+      const dy = sy - cy;
+      if (!dir) {
+        if (Math.abs(dy) < 6) return;
+        dir = Math.sign(dy);
+        // only inside the story; leaving it (up past the first screen, down past the last line) stays native
+        active = !busy && !root.classList.contains("is-locked") && !root.classList.contains("menu-open") && next(dir, y0) !== null;
+      }
+      if (!active) return;
+      if (e.cancelable) e.preventDefault();
+      window.scrollTo(0, y0 + dy);
+    }, { passive: false });
+    addEventListener("touchend", () => {
+      if (!active) return;
+      active = false;
+      const moved = scrollY - y0;
+      const k = next(dir, y0);
+      // far enough or quick enough in the swipe's direction: the next line; a tiny nudge: back where it was
+      if (k !== null && Math.sign(moved) === dir && (Math.abs(moved) > innerHeight * 0.045 || Math.abs(v) > 0.2)) go(k);
+      else {
+        let back = -1, d = y0;
+        blocks.forEach((_, i) => { const di = Math.abs(spot(i) - y0); if (di < d) { d = di; back = i; } });
+        go(back);
+      }
+    });
+    addEventListener("touchcancel", () => { if (active) { active = false; rest(); } });
+  }
 
   // a phone (or a scrollbar drag): if the page stops between two lines, it settles on the nearest one
   // or between the hero and the first line (only up to the last line, so leaving the story is never held back)

@@ -98,6 +98,7 @@ export function buddy() {
     if (el.classList.contains("is-talking")) lastEnd = performance.now();
     el.classList.remove("is-talking"); talkingUntil = 0; clearTimeout(hushTimer);
   };
+  let talkY = 0; // where the page was when it started talking
   const speak = (l: Line | null | undefined) => {
     if (!l || el.classList.contains("is-hidden") || document.querySelector(".pw.is-on")) return false;
     sayText.textContent = l.text;
@@ -108,8 +109,9 @@ export function buddy() {
       if (l.ext) { sayLink.target = "_blank"; sayLink.rel = "noopener"; } else sayLink.removeAttribute("target");
     } else sayLink.hidden = true;
     el.classList.add("is-talking");
-    // long enough to read it, then a little more
-    const ms = Math.max(6500, 3800 + l.text.length * 55);
+    // long enough to read it, then a little more (a phone: shorter, the screen is small and busy)
+    const ms = phone() ? Math.max(3600, 2000 + l.text.length * 38) : Math.max(6500, 3800 + l.text.length * 55);
+    talkY = scrollY;
     setMood(l.mood || "happy", ms + 1200);
     jelly.kick(l.mood === "sad" ? 1.08 : 1.18, l.mood === "laugh" || l.mood === "dizzy" ? 1.8 : 0.8);
     lastStart = performance.now();
@@ -153,6 +155,9 @@ export function buddy() {
   setInterval(() => {
     const now = performance.now();
     if (!free(now)) return;
+    // a phone: never on its own while the home story is being read (a tap still makes it talk), and elsewhere
+    // only once the page has been still for a moment
+    if (phone() && (narrating || now - lastInput < 1800)) return;
     if (narrating) {
       const l = nextAside(current);
       if (l && speak(l)) current!.said++;
@@ -181,6 +186,8 @@ export function buddy() {
   let lastScroll = scrollY;
   addEventListener("scroll", () => {
     const d = scrollY - lastScroll; lastScroll = scrollY;
+    // a phone: moving on closes the bubble, it doesn't follow you down the page
+    if (phone() && el.classList.contains("is-talking") && Math.abs(scrollY - talkY) > 90) hush();
     if (Math.abs(d) > 4) { jelly.wob.v += Math.min(3, Math.abs(d) * 0.04); vy -= Math.max(-300, Math.min(300, d * 3)); }
     wake();
   }, { passive: true });

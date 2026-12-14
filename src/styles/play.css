@@ -106,7 +106,7 @@ html .top .top__menu {
     background: linear-gradient(to top, rgba(3, 18, 14, .92) 0%, rgba(3, 18, 14, .78) 55%, rgba(3, 18, 14, 0) 100%); }
   html.menu-open .top { background: none; }
   html .hx__foot { bottom: calc(var(--bar) + .8rem); }
-  html .hx__copy { bottom: calc(var(--bar) + 5.6rem); }
+  html .hx__copy { display: none; } /* phones: the name, the cube and the bar are enough on the first screen */
   body { padding-bottom: var(--bar); }
   html .top .top__cta { display: none; }
   html .top .top__menu { display: inline-flex; }
@@ -488,12 +488,9 @@ html .cur .cur__label, html .cur.on-dark .cur__label, html .cur.on-media .cur__l
 /* ================= home: the story ================= */
 .st { position: relative; z-index: 1; color: var(--cream); }
 /* a batch: one screen each, its text in the middle. The page stops on every one (scripts/home.ts: one step per
-   wheel gesture or key on a computer, a snap per swipe on a phone), so a hard scroll never skips a line and a soft
+   wheel gesture or key on a computer, one per swipe on a phone, however soft or hard), so a hard scroll never skips a line and a soft
    one never leaves an empty screen. */
 .st__b { position: relative; display: grid; place-items: center; height: 100vh; height: 100svh; padding: 0 var(--side); }
-html.snap-story { scroll-snap-type: y proximity; }
-html.snap-story .st__b { scroll-snap-align: center; scroll-snap-stop: always; }
-html.snap-story .hx { scroll-snap-align: start; }
 .st__p {
   margin: 0 auto; max-width: 15em; text-align: center;
   font-family: var(--display); font-weight: 700; font-stretch: 86%; font-size: clamp(1.6rem, 3.1vw, 3rem); line-height: 1.2; letter-spacing: -.005em;
@@ -511,7 +508,8 @@ html.snap-story .hx { scroll-snap-align: start; }
 }
 /* keep scrolling: always there during the story, bouncing when you stop */
 .st__hint {
-  position: fixed; left: 50%; bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 30; margin: 0; translate: -50% 0;
+  /* centred with auto margins: the minifier drops a translate next to a transform */
+  position: fixed; left: 0; right: 0; width: max-content; bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 30; margin: 0 auto;
   display: inline-flex; align-items: center; gap: .7rem; height: 3rem; padding: 0 1.15rem 0 .45rem; border-radius: 999px;
   background: var(--mint); color: var(--night); border: 2px solid var(--night); box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .7);
   font-family: var(--display); font-weight: 800; font-stretch: 72%; font-size: .95rem; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
@@ -522,7 +520,7 @@ html.snap-story .hx { scroll-snap-align: start; }
 .st__hint svg { animation: hx-nudge 1.4s cubic-bezier(.65, 0, .35, 1) infinite; }
 .st__hint.is-on.is-nudge { animation: hint-bounce 1.1s var(--spring) infinite; }
 @keyframes hint-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } 55% { transform: translateY(0); } 70% { transform: translateY(-5px); } }
-@media (max-width: 759px) { .st__hint { left: 1rem; translate: none; bottom: calc(var(--bar) + .7rem); } }
+@media (max-width: 759px) { .st__hint { left: 1rem; right: auto; margin: 0; bottom: calc(var(--bar) + .7rem); } }
 
 /* ================= home: the end ================= */
 .endx { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 34rem; display: grid; place-items: end center; padding: 0 var(--side) clamp(2rem, 8vh, 5rem); }
@@ -540,7 +538,7 @@ html.snap-story .hx { scroll-snap-align: start; }
   .buddy { width: 74px; }
   .buddy__say { width: min(15.5rem, 64vw); }
   .hx.is-face .hx__copy { opacity: 0; transition: opacity .6s; }
-  .endx { place-items: end start; padding-bottom: 1.25rem; }
+  .endx { place-items: end start; padding-bottom: calc(var(--bar, 0px) + 1.25rem); }
 
 }
 
