@@ -1,1 +1,0 @@
-import{n as e}from"./work.C8s5RZj0.js";e();
