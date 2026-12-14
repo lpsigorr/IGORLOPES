@@ -515,6 +515,7 @@ html .cur .cur__label, html .cur.on-dark .cur__label, html .cur.on-media .cur__l
   text-wrap: balance;
 }
 .st__w, .st__chip { display: inline-block; }
+.st__chip { white-space: nowrap; } /* a chip and its punctuation stay one piece on one line (chips are kept short) */
 .is-moving .st__w, .is-moving .st__chip { opacity: 0; transform: translateY(.35em); filter: blur(6px); transition: opacity .35s ease, transform .35s ease, filter .35s ease; }
 .is-moving .st__b.is-in .st__w, .is-moving .st__b.is-in .st__chip {
   opacity: 1; transform: none; filter: none; transition: opacity .6s var(--ease), transform .7s var(--ease), filter .6s var(--ease); transition-delay: calc(var(--i) * 70ms + 80ms);

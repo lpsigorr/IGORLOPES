@@ -85,8 +85,8 @@ export const story: Line[] = [
   {
     text: {
       en: "My sketchbook became [a full collection] in four months.",
-      fr: "Mon carnet de croquis est devenu [une collection complète] en quatre mois.",
-      nl: "Mijn schetsboek werd in vier maanden [een volledige collectie].",
+      fr: "Mon carnet de croquis est devenu une [collection complète] en quatre mois.",
+      nl: "Mijn schetsboek werd in vier maanden een [volledige collectie].",
     },
     asides: [
       { mood: "think", text: {
@@ -98,9 +98,9 @@ export const story: Line[] = [
   },
   {
     text: {
-      en: "I built a website for a new roofing company. Then [the phone started ringing].",
-      fr: "J'ai créé le site d'une nouvelle entreprise de toiture. Puis [le téléphone s'est mis à sonner].",
-      nl: "Ik heb de website van een nieuw dakwerkbedrijf gebouwd. Toen [begon de telefoon te rinkelen].",
+      en: "I built a website for a new roofing company. Then the phone [started ringing].",
+      fr: "J'ai créé le site d'une nouvelle entreprise de toiture. Puis le téléphone [s'est mis à sonner].",
+      nl: "Ik heb de website van een nieuw dakwerkbedrijf gebouwd. Toen [ging de telefoon].",
     },
     asides: [],
   },
