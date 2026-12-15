@@ -1,1 +1,0 @@
-import{n as e}from"./work.BShsUy31.js";e();

@@ -1,0 +1,1 @@
+import{r as e}from"./work.DnoQWSb0.js";e();

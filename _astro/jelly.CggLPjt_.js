@@ -15,6 +15,7 @@ uniform vec3 uEnvLow;
 uniform vec3 uEnvHigh;
 uniform float uFloor;
 uniform float uNotch;
+uniform float uIce; // 0: soft jelly (the buddy), 1: clear resin, like a block of ice (the home cube)
 
 float sdRoundBox(vec3 p, vec3 b, float r) {
   vec3 q = abs(p) - b + r;
@@ -123,6 +124,9 @@ void main() {
 
   // through the jelly: walk the bent ray to the far side and count how much green it crossed
   vec3 rr = refract(rd, n, 1.0 / 1.45);
+  // resin: the light bends in slow waves inside it, as if the block was poured and set
+  vec3 lp = uRot * p;
+  rr = normalize(rr + uIce * 0.16 * vec3(sin(lp.y * 7.0 + lp.z * 3.0 + uTime * 0.35), sin(lp.x * 6.0 - lp.z * 4.0 + 1.3), sin(lp.x * 5.0 + lp.y * 5.0 + 2.1)));
   vec3 q = p - n * 0.02;
   float th = 0.0;
   for (int i = 0; i < 22; i++) {
@@ -132,7 +136,7 @@ void main() {
     q += rr * s;
     th += s;
   }
-  float thin = exp(-th * 0.75);
+  float thin = exp(-th * mix(0.75, 0.6, uIce));
   // the far side seen from inside: its faces catch light, its edges go dark, so the back of the cube shows through
   vec3 nb = normalAt(q);
   float facing = abs(dot(rr, nb));
@@ -148,13 +152,28 @@ void main() {
   body += env(reflect(rr, nb)) * uBody * 0.35 * (1.0 - facing);
   // light that reaches the inside from above and leaves at the bottom edge
   body += uGlow * 0.45 * smoothstep(0.2, -0.9, n.y) * (1.0 - cosv);
+  if (uIce > 0.0) {
+    // the room seen through it, split a little into colours (each colour bends its own amount)
+    vec3 rR = refract(rd, n, 1.0 / 1.43), rB = refract(rd, n, 1.0 / 1.50);
+    vec3 through = vec3(env(rR).r, env(rr).g, env(rB).b);
+    body += through * vec3(0.45, 1.0, 0.85) * 0.16 * uIce * (0.3 + thin);
+    // the ripples of the resin read as broad bands of light and shade, with a soft bright crest on each
+    vec3 cq = uRot * q;
+    float w1 = sin(dot(cq, vec3(5.0, 8.0, 3.0)) + 2.2 * sin(cq.y * 6.0 + cq.x * 2.0 + uTime * 0.5));
+    float w2 = sin(dot(lp, vec3(-4.0, 6.5, 5.0)) + 1.8 * sin(lp.z * 7.0 - uTime * 0.4));
+    body *= 1.0 + uIce * (0.28 * w1 + 0.16 * w2);
+    body += mix(uGlow, vec3(1.0), 0.3) * uIce * (pow(max(w1, 0.0), 6.0) * 0.22 + pow(max(w2, 0.0), 8.0) * 0.12) * (0.4 + thin);
+  }
 
   vec3 refl = reflect(rd, n);
   vec3 col = body * (1.0 - F) + env(refl) * (F + 0.1);
   col += vec3(1.0) * 3.0 * pow(max(dot(refl, normalize(vec3(-0.5, 0.65, 0.58))), 0.0), 240.0);
   col += vec3(1.0) * 1.6 * pow(max(dot(refl, normalize(vec3(0.7, 0.45, 0.55))), 0.0), 120.0);
+  // resin: wetter, sharper gloss, and its rounded edges catch a thin line of light
+  col += uIce * (env(refl) * 0.22 * F + vec3(1.0) * 2.2 * pow(max(dot(refl, normalize(vec3(-0.2, 0.9, 0.4))), 0.0), 600.0));
+  col += uIce * mix(uGlow, vec3(1.0), 0.6) * 0.35 * smoothstep(0.55, 0.95, 1.0 - cosv) * smoothstep(-0.2, 0.6, n.y + n.x * 0.3);
   col = 1.0 - exp(-col * 1.25);
 
   vec4 jc = vec4(col * alpha, alpha);
   gl_FragColor = jc + outc * (1.0 - alpha);
-}`,u={deep:`#012216`,body:`#0B8F5F`,glow:`#7FEA86`,envLow:`#020C08`,envHigh:`#2F6B54`},d=(e,t)=>{let n=-e.k*(e.x-e.to)-e.c*e.v;e.v+=n*t,e.x+=e.v*t},f=class{canvas;ok=!1;yaw=.7;pitch=-.62;roll=.16;vyaw=.32;vpitch=0;idleYaw=.32;restPitch=-.62;pitchSwing=.1;squash={x:1,v:0,to:1,k:260,c:9};wob={x:0,v:0,to:0,k:40,c:5};morph={x:0,v:0,to:0,k:60,c:14};poke={x:0,y:0,z:.8,s:0,to:0};scale=1;gl;u;slow=0;time=0;opts;onFrame;constructor(n,d={}){this.canvas=n,this.opts={morph:0,floor:1,notch:0,focal:2.3,maxDpr:1.75,still:r,palette:u,...d},this.morph.x=this.morph.to=this.opts.morph;let f=i(n);if(!f)return;let p=t(f,s,l);if(!p)return;f.useProgram(p),e(f,p),this.gl=f,this.u=c(f,p,[`uRes`,`uTime`,`uRot`,`uMorph`,`uSquash`,`uPoke`,`uWob`,`uFocal`,`uDeep`,`uBody`,`uGlow`,`uEnvLow`,`uEnvHigh`,`uFloor`,`uNotch`]);let m=this.opts.palette;if(f.uniform3fv(this.u.uDeep,a(m.deep)),f.uniform3fv(this.u.uBody,a(m.body)),f.uniform3fv(this.u.uGlow,a(m.glow)),f.uniform3fv(this.u.uEnvLow,a(m.envLow)),f.uniform3fv(this.u.uEnvHigh,a(m.envHigh)),f.uniform1f(this.u.uFocal,this.opts.focal),f.clearColor(0,0,0,0),this.ok=!0,n.classList.add(`is-live`),this.opts.still){let e=()=>this.render();e(),new ResizeObserver(e).observe(n)}else o(n,(e,t)=>this.step(t))}kick(e=.78,t=1){this.squash.x=e,this.squash.v=0,this.wob.v+=6*t}press(e,t,n){let r=this.opts.focal,i=3.4,a=e,o=t,s=-r,c=Math.hypot(a,o,s);a/=c,o/=c,s/=c;let l=i*s,u=l*l-i*i+.85*.85;if(u>0){let e=-l-Math.sqrt(u);this.poke.x=a*e,this.poke.y=o*e,this.poke.z=i+s*e,this.poke.to=+!!n}else this.poke.to=0}setMorph(e){this.morph.to=e}rotation(){let e=Math.cos(this.yaw),t=Math.sin(this.yaw),n=Math.cos(this.pitch),r=Math.sin(this.pitch),i=Math.cos(this.roll),a=Math.sin(this.roll),o=[e,0,-t,0,1,0,t,0,e],s=[1,0,0,0,n,r,0,-r,n],c=[i,a,0,-a,i,0,0,0,1],l=(e,t)=>{let n=Array(9).fill(0);for(let r=0;r<3;r++)for(let i=0;i<3;i++)for(let a=0;a<3;a++)n[r*3+i]+=e[a*3+i]*t[r*3+a];return n};return l(l(c,s),o)}objectPoke(){let e=this.rotation(),{x:t,y:n,z:r}=this.poke;return[e[0]*t+e[3]*n+e[6]*r,e[1]*t+e[4]*n+e[7]*r,e[2]*t+e[5]*n+e[8]*r]}step(e){this.time+=e,this.vyaw+=(this.idleYaw-this.vyaw)*Math.min(1,e*1.4),this.vpitch+=(0-this.vpitch)*Math.min(1,e*2.5),this.yaw+=this.vyaw*e,this.pitch+=this.vpitch*e,this.pitch+=(this.restPitch+Math.sin(this.time*.5)*this.pitchSwing-this.pitch)*Math.min(1,e*.8),d(this.squash,e),d(this.wob,e),d(this.morph,e),this.poke.s+=(this.poke.to-this.poke.s)*Math.min(1,e*9),this.onFrame?.(e),this.slow=this.slow*.95+(e>1/42)*.05,this.slow>.6&&this.scale>.5?(this.scale*=.85,this.slow=.3):this.slow<.02&&this.scale<1&&(this.scale=Math.min(1,this.scale+.002)),this.render()}render(){let e=this.gl;if(!e)return;n(this.canvas,this.scale,this.opts.maxDpr),e.viewport(0,0,this.canvas.width,this.canvas.height);let t=this.u,r=Math.max(.4,this.squash.x),i=1/Math.sqrt(r);e.uniform2f(t.uRes,this.canvas.width,this.canvas.height),e.uniform1f(t.uTime,this.time),e.uniformMatrix3fv(t.uRot,!1,new Float32Array(this.rotation())),e.uniform1f(t.uMorph,Math.min(1,Math.max(0,this.morph.x))),e.uniform3f(t.uSquash,i,r,i);let a=this.objectPoke();e.uniform4f(t.uPoke,a[0],a[1],a[2],this.poke.s),e.uniform1f(t.uWob,Math.min(1.6,Math.abs(this.wob.x)+Math.abs(this.wob.v)*.04)),e.uniform1f(t.uFloor,this.opts.floor),e.uniform1f(t.uNotch,this.opts.notch),e.clear(e.COLOR_BUFFER_BIT),e.drawArrays(e.TRIANGLES,0,3)}};export{f as t};
+}`,u={deep:`#012216`,body:`#0B8F5F`,glow:`#7FEA86`,envLow:`#020C08`,envHigh:`#2F6B54`},d=(e,t)=>{let n=-e.k*(e.x-e.to)-e.c*e.v;e.v+=n*t,e.x+=e.v*t},f=class{canvas;ok=!1;yaw=.7;pitch=-.62;roll=.16;vyaw=.32;vpitch=0;idleYaw=.32;restPitch=-.62;pitchSwing=.1;squash={x:1,v:0,to:1,k:260,c:9};wob={x:0,v:0,to:0,k:40,c:5};morph={x:0,v:0,to:0,k:60,c:14};poke={x:0,y:0,z:.8,s:0,to:0};scale=1;gl;u;slow=0;time=0;opts;onFrame;constructor(n,d={}){this.canvas=n,this.opts={morph:0,floor:1,notch:0,ice:0,focal:2.3,maxDpr:1.75,still:r,palette:u,...d},this.morph.x=this.morph.to=this.opts.morph;let f=i(n);if(!f)return;let p=t(f,s,l);if(!p)return;f.useProgram(p),e(f,p),this.gl=f,this.u=c(f,p,[`uRes`,`uTime`,`uRot`,`uMorph`,`uSquash`,`uPoke`,`uWob`,`uFocal`,`uDeep`,`uBody`,`uGlow`,`uEnvLow`,`uEnvHigh`,`uFloor`,`uNotch`,`uIce`]);let m=this.opts.palette;if(f.uniform3fv(this.u.uDeep,a(m.deep)),f.uniform3fv(this.u.uBody,a(m.body)),f.uniform3fv(this.u.uGlow,a(m.glow)),f.uniform3fv(this.u.uEnvLow,a(m.envLow)),f.uniform3fv(this.u.uEnvHigh,a(m.envHigh)),f.uniform1f(this.u.uFocal,this.opts.focal),f.clearColor(0,0,0,0),this.ok=!0,n.classList.add(`is-live`),this.opts.still){let e=()=>this.render();e(),new ResizeObserver(e).observe(n)}else o(n,(e,t)=>this.step(t))}kick(e=.78,t=1){this.squash.x=e,this.squash.v=0,this.wob.v+=6*t}press(e,t,n){let r=this.opts.focal,i=3.4,a=e,o=t,s=-r,c=Math.hypot(a,o,s);a/=c,o/=c,s/=c;let l=i*s,u=l*l-i*i+.85*.85;if(u>0){let e=-l-Math.sqrt(u);this.poke.x=a*e,this.poke.y=o*e,this.poke.z=i+s*e,this.poke.to=+!!n}else this.poke.to=0}setMorph(e){this.morph.to=e}rotation(){let e=Math.cos(this.yaw),t=Math.sin(this.yaw),n=Math.cos(this.pitch),r=Math.sin(this.pitch),i=Math.cos(this.roll),a=Math.sin(this.roll),o=[e,0,-t,0,1,0,t,0,e],s=[1,0,0,0,n,r,0,-r,n],c=[i,a,0,-a,i,0,0,0,1],l=(e,t)=>{let n=Array(9).fill(0);for(let r=0;r<3;r++)for(let i=0;i<3;i++)for(let a=0;a<3;a++)n[r*3+i]+=e[a*3+i]*t[r*3+a];return n};return l(l(c,s),o)}objectPoke(){let e=this.rotation(),{x:t,y:n,z:r}=this.poke;return[e[0]*t+e[3]*n+e[6]*r,e[1]*t+e[4]*n+e[7]*r,e[2]*t+e[5]*n+e[8]*r]}step(e){this.time+=e,this.vyaw+=(this.idleYaw-this.vyaw)*Math.min(1,e*1.4),this.vpitch+=(0-this.vpitch)*Math.min(1,e*2.5),this.yaw+=this.vyaw*e,this.pitch+=this.vpitch*e,this.pitch+=(this.restPitch+Math.sin(this.time*.5)*this.pitchSwing-this.pitch)*Math.min(1,e*.8),d(this.squash,e),d(this.wob,e),d(this.morph,e),this.poke.s+=(this.poke.to-this.poke.s)*Math.min(1,e*9),this.onFrame?.(e),this.slow=this.slow*.95+(e>1/42)*.05,this.slow>.6&&this.scale>.5?(this.scale*=.85,this.slow=.3):this.slow<.02&&this.scale<1&&(this.scale=Math.min(1,this.scale+.002)),this.render()}render(){let e=this.gl;if(!e)return;n(this.canvas,this.scale,this.opts.maxDpr),e.viewport(0,0,this.canvas.width,this.canvas.height);let t=this.u,r=Math.max(.4,this.squash.x),i=1/Math.sqrt(r);e.uniform2f(t.uRes,this.canvas.width,this.canvas.height),e.uniform1f(t.uTime,this.time),e.uniformMatrix3fv(t.uRot,!1,new Float32Array(this.rotation())),e.uniform1f(t.uMorph,Math.min(1,Math.max(0,this.morph.x))),e.uniform3f(t.uSquash,i,r,i);let a=this.objectPoke();e.uniform4f(t.uPoke,a[0],a[1],a[2],this.poke.s),e.uniform1f(t.uWob,Math.min(1.6,Math.abs(this.wob.x)+Math.abs(this.wob.v)*.04)),e.uniform1f(t.uFloor,this.opts.floor),e.uniform1f(t.uNotch,this.opts.notch),e.uniform1f(t.uIce,this.opts.ice),e.clear(e.COLOR_BUFFER_BIT),e.drawArrays(e.TRIANGLES,0,3)}};export{f as t};
