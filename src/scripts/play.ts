@@ -5,9 +5,13 @@ import { buddy } from "./fx/buddy";
 import { transitions } from "./fx/transition";
 import { navBlob } from "./fx/nav";
 import { arrowCursor } from "./fx/arrow";
+import { footerLive } from "./fx/clock";
+import { sound } from "./fx/sound";
 
 meshes();
 buddy();
 transitions();
 navBlob();
 arrowCursor();
+footerLive();
+sound();

@@ -80,6 +80,7 @@ export function transitions() {
     busy = true;
     const name = (a.dataset.loadName || a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 38);
     const el = overlay(name);
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "page" } }));
     const x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2;
     const fetched = fetch(url.href, { credentials: "same-origin" }).catch(() => null);
     await wave(el.querySelector("canvas")!, "cover", x, y, 620);

@@ -461,6 +461,7 @@ function updateTheme() {
 const menuBtn = document.querySelector<HTMLButtonElement>(".top__menu");
 function setMenu(open: boolean) {
   if (!menuBtn) return;
+  if (menuBtn.getAttribute("aria-expanded") !== String(open)) dispatchEvent(new CustomEvent("sfx", { detail: { name: "menu", i: open ? 1 : 0 } }));
   menuBtn.setAttribute("aria-expanded", String(open));
   root.classList.toggle("menu-open", open);
   if (lenis) open ? lenis.stop() : lenis.start();
@@ -551,6 +552,7 @@ if (form) {
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       say("ok");
+      dispatchEvent(new CustomEvent("sfx", { detail: { name: "sent" } }));
     } catch { say("error"); }
   });
 }

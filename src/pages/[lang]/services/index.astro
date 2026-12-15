@@ -3,6 +3,7 @@
 // so each card asks for it through the contact form (with the topic picked) and shows real examples.
 import Base from "../../../layouts/Base.astro";
 import World from "../../../components/World.astro";
+import Saying from "../../../components/Saying.astro";
 import { media } from "../../../config";
 import { services } from "../../../data/services";
 import { projects } from "../../../data/projects";
@@ -37,4 +38,5 @@ const ex = (slug: string) => projects.find((p) => p.slug === slug)!;
       <a class="pill" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
     </div>
   </section>
+  <Saying lang={lang} k="done" />
 </Base>

@@ -10,7 +10,7 @@
 import Pic from "./Pic.astro";
 import { CREDIT_NAME, nextCase, type Block, type Img, type Project } from "../data/projects";
 import { media, url, type Lang } from "../config";
-import { pic, small } from "../media";
+import { pic } from "../media";
 import { t, tx } from "../i18n";
 interface Props { lang: Lang; project: Project }
 const { lang, project: p } = Astro.props;
@@ -150,25 +150,15 @@ const arrow = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13
   {p.footnote && <p class="cs__foot" data-theme="dark">{tx(p.footnote, lang)}</p>}
 
   <section class="cs__next" data-theme="dark" aria-label={t(lang, "case.next")}>
-    <div class="card card--next" data-card data-src={nextCover ? media(nextCover) : undefined}>
-      <a href={url(`/${lang}/work/${next.slug}/`)} data-load-name={next.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${next.name}`}>
-        <span class="card__media">
-          {nextCover && <span class="card__blur" style={`background-image:url(${small(nextCover)})`}></span>}
-          <span class="card__frame">
-            <span class="card__pic" style={`--ar:${nextCover ? pic(nextCover).ar.toFixed(3) : "1.6"}`}>
-              {nextCover && <Pic class="card__img" src={nextCover} alt="" sizes="(max-width: 699px) 100vw, 50vw" />}
-              <canvas class="card__fx" aria-hidden="true"></canvas>
-            </span>
-          </span>
-          <span class="card__shine" aria-hidden="true"></span>
-        </span>
-        <span class="card__glass">
-          <span class="cs__nextlabel">{t(lang, "case.next")}</span>
-          <span class="card__name">{next.name}</span>
-          <span class="card__what">{tx(next.where, lang)}</span>
-        </span>
-      </a>
-    </div>
+    <a class="nx" href={url(`/${lang}/work/${next.slug}/`)} data-load-name={next.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${next.name}`}>
+      <span class="nx__pic">{nextCover && <Pic class="nx__img" src={nextCover} alt="" sizes="(max-width: 699px) 40vw, 16rem" />}</span>
+      <span class="nx__text">
+        <span class="nx__label">{t(lang, "case.next")}</span>
+        <span class="nx__name">{next.name}</span>
+        <span class="nx__what">{tx(next.where, lang)}</span>
+      </span>
+      <i class="nx__go" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    </a>
   </section>
 </article>
 

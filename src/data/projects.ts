@@ -27,6 +27,8 @@ export type Project = {
   where: L; // one line: what it is
   roles: L; // short list for the index
   cover?: Img; // image for lists and previews (none = a typographic tile)
+  coverX?: number; // where to keep the cover when a card crops its sides: 0 left, .5 centre (default), 1 right
+  coverY?: number; // and when it crops top and bottom: 0 top (default), 1 bottom
   heroWhole?: boolean; // the opening picture is never cropped to fill the screen (boards with text on them)
   coverBg?: string; // the cover's own background colour: it is shown whole on it, in the lab grid and at the top of its page
   preview?: { video?: string; image?: string; stat?: { num: string; label: L } };
@@ -148,6 +150,7 @@ export const projects: Project[] = [
     kind: "case",
     where: { en: "Smart punching bag. Final-year project.", fr: "Sac de frappe intelligent. Projet de fin d'études.", nl: "Slimme bokszak. Afstudeerproject." },
     roles: { en: "Product, electronics, app, identity", fr: "Produit, électronique, application, identité", nl: "Product, elektronica, app, identiteit" },
+    coverX: 0, // keep the SPARX letters on the wall
     cover: i("sparx/gym.webp", { en: "The SPARX bag in the corner of a boxing ring", fr: "Le sac SPARX dans le coin d'un ring de boxe", nl: "De SPARX-zak in de hoek van een boksring" }),
     preview: { image: "sparx/gym.webp" },
     hero: { image: i("sparx/gym.webp", { en: "The SPARX bag in the corner of a boxing ring, the name SPARX painted on the wall", fr: "Le sac SPARX dans le coin d'un ring de boxe, le nom SPARX peint sur le mur", nl: "De SPARX-zak in de hoek van een boksring, de naam SPARX op de muur" }) },
@@ -313,6 +316,7 @@ export const projects: Project[] = [
     kind: "case",
     where: { en: "A working arcade machine with its own game.", fr: "Une vraie borne d'arcade, avec son propre jeu.", nl: "Een werkende arcadekast met een eigen spel." },
     roles: { en: "Cabinet, electronics, game", fr: "Meuble, électronique, jeu", nl: "Kast, elektronica, spel" },
+    coverY: 0.22, // the top of the cabinet just under the card's top edge
     cover: i("arcade/cabinet-side.webp", { en: "The arcade cabinet", fr: "La borne d'arcade", nl: "De arcadekast" }),
     preview: { image: "arcade/cabinet-side.webp" },
     hero: { image: i("arcade/cabinet.webp", { en: "The EHB Arcade cabinet", fr: "La borne EHB Arcade", nl: "De EHB Arcade-kast" }) },

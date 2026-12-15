@@ -30,15 +30,15 @@ const ui = {
   "nav.menu": { en: "Menu", fr: "Menu", nl: "Menu" },
 
   "meta.home": {
-    en: "Igor Lopes Oliveira, product developer in Brussels. Design, code, video, prototypes and products, from concept to launch.",
-    fr: "Igor Lopes Oliveira, développeur produit à Bruxelles. Design, code, vidéo, prototypes et produits, du concept au lancement.",
-    nl: "Igor Lopes Oliveira, productontwikkelaar in Brussel. Design, code, video, prototypes en producten, van concept tot lancering.",
+    en: "Igor Lopes Oliveira, product designer and developer in Brussels. Design, code, video, prototypes and products, from concept to launch.",
+    fr: "Igor Lopes Oliveira, designer et développeur produit à Bruxelles. Design, code, vidéo, prototypes et produits, du concept au lancement.",
+    nl: "Igor Lopes Oliveira, productontwerper en -ontwikkelaar in Brussel. Design, code, video, prototypes en producten, van concept tot lancering.",
   },
 
   "hero.line": {
-    en: "Design, code, video and real products. One person, from idea to launch.",
-    fr: "Design, code, vidéo et vrais produits. Une seule personne, de l'idée au lancement.",
-    nl: "Design, code, video en echte producten. Eén persoon, van idee tot lancering.",
+    en: "Design, code, video and real products for studios, small businesses and anyone with an idea. One person, from idea to launch.",
+    fr: "Design, code, vidéo et vrais produits pour les studios, les petites entreprises et tous ceux qui ont une idée. Une seule personne, de l'idée au lancement.",
+    nl: "Design, code, video en echte producten voor studio's, kleine bedrijven en iedereen met een idee. Eén persoon, van idee tot lancering.",
   },
   "hero.scroll": { en: "Scroll down", fr: "Faites défiler", nl: "Scroll naar beneden" },
   "hero.keep": { en: "Keep scrolling", fr: "Continuez à défiler", nl: "Blijf scrollen" },
@@ -47,7 +47,7 @@ const ui = {
     fr: "Travaille en français, en néerlandais, en anglais et en portugais",
     nl: "Werkt in het Frans, Nederlands, Engels en Portugees",
   },
-  "hero.title": { en: "Product Developer", fr: "Développeur produit", nl: "Productontwikkelaar" },
+  "hero.title": { en: "Product Designer & Developer", fr: "Designer & développeur produit", nl: "Productontwerper & -ontwikkelaar" },
   "hero.play": { en: "Spin it. Poke it.", fr: "Faites-le tourner. Touchez-le.", nl: "Draai eraan. Prik erin." },
   "hero.down": { en: "See the work", fr: "Voir les projets", nl: "Bekijk het werk" },
   "loading": { en: "Loading", fr: "Chargement", nl: "Laden" },
@@ -74,6 +74,10 @@ const ui = {
   "services.ask": { en: "Ask for a quote", fr: "Demander un devis", nl: "Offerte aanvragen" },
   "services.unsure": { en: "Not sure what you need? Write anyway, we'll figure it out together.", fr: "Vous ne savez pas encore ce qu'il vous faut ? Écrivez-moi quand même, on trouvera la solution ensemble.", nl: "Weet u nog niet wat u nodig hebt? Schrijf me toch, dan zoeken we het samen uit." },
   "end.see": { en: "See my work", fr: "Voir mes projets", nl: "Bekijk mijn werk" },
+  "feat.open": { en: "See the project", fr: "Voir le projet", nl: "Bekijk het project" },
+  "foot.time": { en: "Brussels time", fr: "Heure de Bruxelles", nl: "Tijd in Brussel" },
+  "faq.title": { en: "Good to know", fr: "Bon à savoir", nl: "Goed om te weten" },
+  "sound.label": { en: "Sound", fr: "Son", nl: "Geluid" },
   "end.line": { en: "Your idea could be next.", fr: "Votre idée pourrait être la prochaine.", nl: "Uw idee kan de volgende zijn." },
   "foot.email": { en: "Email", fr: "E-mail", nl: "E-mail" },
   "foot.d.identity": { en: "Design and identity", fr: "Design et identité", nl: "Design en identiteit" },
@@ -120,9 +124,9 @@ const ui = {
 
   "about.title": { en: "About", fr: "À propos", nl: "Over mij" },
   "about.short1": {
-    en: "Igor Lopes Oliveira, product developer. Born and raised in Brussels.",
-    fr: "Igor Lopes Oliveira, développeur produit. Né et grandi à Bruxelles.",
-    nl: "Igor Lopes Oliveira, productontwikkelaar. Geboren en getogen in Brussel.",
+    en: "Igor Lopes Oliveira, product designer and developer. Born and raised in Brussels.",
+    fr: "Igor Lopes Oliveira, designer et développeur produit. Né et grandi à Bruxelles.",
+    nl: "Igor Lopes Oliveira, productontwerper en -ontwikkelaar. Geboren en getogen in Brussel.",
   },
   "about.short2": {
     en: "Design, code, video, prototypes and products, from concept to launch, in one pair of hands. Nothing gets lost between the idea and the result.",

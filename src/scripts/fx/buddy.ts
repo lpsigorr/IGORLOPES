@@ -102,6 +102,7 @@ export function buddy() {
   const speak = (l: Line | null | undefined) => {
     if (!l || el.classList.contains("is-hidden") || document.querySelector(".pw.is-on")) return false;
     sayText.textContent = l.text;
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "buddy" } }));
     if (l.href) {
       sayLink.hidden = false;
       sayLink.textContent = l.label || see;

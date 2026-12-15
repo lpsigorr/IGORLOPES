@@ -5,6 +5,7 @@
 import Base from "../../../layouts/Base.astro";
 import World from "../../../components/World.astro";
 import Pic from "../../../components/Pic.astro";
+import Saying from "../../../components/Saying.astro";
 import { cases, lab } from "../../../data/projects";
 import { SITE, media, url, type Lang } from "../../../config";
 import { small, pic } from "../../../media";
@@ -34,7 +35,7 @@ const rows = [items.slice(0, half), items.slice(half)];
         const href = url(`/${lang}/work/${p.slug}/`);
         const cover = p.cover?.src;
         return (
-          <li class={`card card--${sizes[i] || "md"}`} data-card data-src={cover ? media(cover) : undefined}>
+          <li class={`card card--${sizes[i] || "md"}`} data-card data-src={cover ? media(cover) : undefined} data-fx={p.coverX ?? 0.5} data-fy={p.coverY ?? 0} style={`--fx:${p.coverX ?? 0.5};--fy:${p.coverY ?? 0}`}>
             <a href={href} data-load data-load-img={cover ? media(cover) : undefined} data-load-name={p.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${p.name}`}>
               <span class="card__media">
                 {cover && <span class="card__blur" style={`background-image:url(${small(cover)})`}></span>}
@@ -57,6 +58,8 @@ const rows = [items.slice(0, half), items.slice(half)];
       })}
     </ul>
   </section>
+
+  <Saying lang={lang} k="wish" />
 
   <section class="ls" id="lab" data-theme="dark" aria-labelledby="ls-title">
     <div class="ls__head">

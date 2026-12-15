@@ -21,7 +21,7 @@ function hero(f: Face) {
   const tap = hx?.querySelector<HTMLElement>(".hx__tap b");
   if (!hx || !canvas || !stage || !tap) return;
   const labels = (stage.dataset.taps || "").split("|");
-  const j = new Jelly(canvas, { floor: 0 });
+  const j = new Jelly(canvas, { floor: 0, ice: 1 });
   if (!j.ok || !f.ok) { hx.classList.add("no-gl"); return; }
   // the page only scrolls once the cube is burst (not with reduced motion, and not when coming back mid-page).
   // Clicking it 4 times is the fun way; scrolling, swiping up, a scroll key or an in-page link bursts it at once,
@@ -34,12 +34,14 @@ function hero(f: Face) {
   const explode = () => {
     burst = true;
     hx.classList.add("is-burst");
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "burst" } }));
     stage.disabled = true;
     j.kick(1.75, 3.2);
     setTimeout(() => {
       const r = canvas.getBoundingClientRect();
       f.burst(r.left + r.width / 2, r.top + r.height * 0.52);
       hx.classList.add("is-face");
+      document.querySelector(".world")?.classList.add("is-named");
       document.querySelector<HTMLElement>(".world")?.style.setProperty("--halo", "1");
     }, reduceMotion ? 0 : 160);
     // and now the page may scroll
@@ -67,6 +69,7 @@ function hero(f: Face) {
   stage.addEventListener("click", () => {
     if (burst || moved > 6) return;
     count++;
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "cube", i: count } }));
     if (count >= TAPS) { explode(); return; }
     tap.textContent = labels[count] || labels[labels.length - 1];
     pop();
@@ -245,6 +248,7 @@ function story() {
     else if (d > 3) go(at);
   };
 
+  let lastAt = -1;
   const set = () => {
     const { at: near, d } = nearest();
     const at = d < innerHeight * 0.5 ? near : -1;
@@ -257,6 +261,8 @@ function story() {
     const show = at >= 0 && !(er && er.top < innerHeight * 0.75);
     hint.classList.toggle("is-on", show);
     if (count && at >= 0) count.textContent = String(at + 1);
+    if (at >= 0 && at !== lastAt) dispatchEvent(new CustomEvent("sfx", { detail: { name: "line", i: at } }));
+    lastAt = at;
     hint.classList.remove("is-nudge");
     clearTimeout(idle);
     // stopped for a moment? it bounces to say: keep going
@@ -278,6 +284,7 @@ function scroll(f: Face) {
     const r = end.getBoundingClientRect();
     const back = clamp((innerHeight - r.top) / (innerHeight * 0.75), 0, 1);
     hx.style.setProperty("--out", clamp(scrollY / (h * 0.8), 0, 1).toFixed(3));
+    w.style.setProperty("--out", clamp(scrollY / (h * 0.8), 0, 1).toFixed(3));
     // the shader darkens behind the story, and comes back for the end
     const veil = out * (1 - back);
     w.style.setProperty("--veil", (veil * veil * (3 - 2 * veil) * 0.6).toFixed(3));

@@ -7,7 +7,7 @@ export const DEFAULT_LANG: Lang = "en";
 export const SITE = {
   name: "Igor Lopes",
   fullName: "Igor Lopes Oliveira",
-  title: "Product Developer",
+  title: "Product Designer & Developer",
   city: "Brussels",
   email: "i.lopesoliveira18@gmail.com",
   github: "https://github.com/lpsigorr",

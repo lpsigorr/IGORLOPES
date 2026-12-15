@@ -1,0 +1,11 @@
+---
+// One of Igor's sayings, quiet between two sections: DM Sans light italic, centred, no label.
+import type { Lang } from "../config";
+import { tx } from "../i18n";
+import { sayings, type SayingKey } from "../data/sayings";
+interface Props { lang: Lang; k: SayingKey }
+const { lang, k } = Astro.props;
+---
+<figure class="say" data-theme="dark">
+  <blockquote><p>{tx(sayings[k], lang)}</p></blockquote>
+</figure>

@@ -5,9 +5,12 @@
 import { SITE, url, type Lang } from "../config";
 import { t, tx } from "../i18n";
 import { cases, lab, projects } from "../data/projects";
+import { sayings, footerSayings } from "../data/sayings";
 interface Props { lang: Lang; cta?: boolean } // cta: the big "Send a brief" line (not on the contact page itself)
 const { lang, cta = true } = Astro.props;
 const year = new Date().getFullYear();
+// every saying in this language, for the script that deals a different one to each page (scripts/fx/clock.ts)
+const allSays = Object.fromEntries(Object.entries(sayings).map(([k, v]) => [k, tx(v, lang)]));
 const href = (slug: string) => {
   const p = projects.find((q) => q.slug === slug);
   if (!p) return null;
@@ -39,7 +42,6 @@ const disciplines: [string, string][] = [
       <p class="foot__name">{SITE.fullName}</p>
       <p>{t(lang, "hero.title")}, {t(lang, "city")}</p>
       <p>{t(lang, "hero.line")}</p>
-      <p>{t(lang, "hero.langs")}</p>
     </div>
     <nav class="foot__col" aria-labelledby="foot-work">
       <h2 id="foot-work"><a href={url(`/${lang}/work/`)}>{t(lang, "nav.work")}</a></h2>
@@ -69,11 +71,15 @@ const disciplines: [string, string][] = [
         <li><a href={SITE.youtube} rel="me noopener" target="_blank">YouTube</a></li>
         <li><a href={url(`/${lang}/services/`)}>{t(lang, "nav.services")}</a></li>
         <li><a href={url(`/${lang}/about/`)}>{t(lang, "nav.about")}</a></li>
+        <li><a href={url(`/${lang}/about/#faq`)}>{t(lang, "faq.title")}</a></li>
       </ul>
     </nav>
   </div>
   <div class="foot__line">
     <span>&copy; {year} {SITE.fullName}</span>
+    <p class="foot__say">{tx(sayings[footerSayings[0]], lang)}</p>
+    <script type="application/json" id="says" set:html={JSON.stringify(allSays)} />
+    <span class="foot__time" data-clock={lang}><span>{t(lang, "foot.time")}</span> <time>--:--</time></span>
     <a href="#main">{t(lang, "footer.top")}</a>
   </div>
 </footer>

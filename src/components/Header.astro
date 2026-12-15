@@ -3,15 +3,15 @@
 // the link you point at and rests on the current page), the languages, and the call to send a brief.
 // On phones the bar sits at the bottom of the screen, under the thumb: the mark, the call to start a project and the menu
 // button; the menu opens full screen as a stack of glass rows (the current page in mint), the languages and the email under them.
-import { LANGS, SITE, url, type Lang } from "../config";
+import { LANGS, SITE, media, url, type Lang } from "../config";
 import { t, LANG_NAMES } from "../i18n";
 interface Props { lang: Lang; path: string }
 const { lang, path } = Astro.props;
 const here = (p: string) => path.startsWith(p) ? "page" : undefined;
 ---
-<header class="top">
+<header class="top" data-music={media("sound/forest.mp3")}>
   <a class="top__mark" href={url(`/${lang}/`)} aria-label={t(lang, "nav.home")}>
-    <svg class="top__il" viewBox="15 15 102 102" aria-hidden="true"><path d="M15.0454 31.1363L41.8636 23.0908V76.7272L15.0454 92.8181V31.1363Z"/><path d="M52.5909 20.409L79.409 15.0454V68.6818L116.954 47.2272V84.7727L63.3181 116.954H15.0454V103.545L52.5909 82.0909V20.409Z"/></svg>
+    <svg class="top__il" viewBox="0 0 74 74" aria-hidden="true"><path d="M37.95 0.05362C17.05 -1.04638 0 14.9036 0 36.3536C0 57.2536 15.95 73.7536 36.85 73.7536C57.75 73.7536 73.7 57.2536 73.7 36.9036C73.7 29.7536 72.05 23.1536 68.75 17.1036L40.15 24.8036L39.05 1.15362C39.05 0.420287 38.6833 0.05362 37.95 0.05362Z" fill="#91EB57"/><path d="M3.8501 31.4038H69.8501V36.9038H64.3501V42.9538H60.5001V48.4538H46.7501V44.6038H42.3501V37.4538H31.3501V44.6038H26.9501V48.4538H13.2001V42.9538H9.3501V36.9038H3.8501V31.4038Z" fill="#0D1B12"/><path d="M14.3 36.9038H22V41.3038H14.3V36.9038Z" fill="#F7FBEA"/><path d="M47.3 36.9038H55V41.3038H47.3V36.9038Z" fill="#F7FBEA"/></svg>
     <span>Igor Lopes</span>
   </a>
   <nav class="top__nav" id="nav" aria-label="Main">
@@ -25,9 +25,11 @@ const here = (p: string) => path.startsWith(p) ? "page" : undefined;
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>
       ))}
     </div>
+    <button class="top__navsound" type="button" data-sound aria-pressed="false"><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
     <p class="top__navfoot">{t(lang, "contact.or")} <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
   </nav>
   <div class="top__tools">
+    <button class="top__sound" type="button" data-sound aria-pressed="false"><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
     <div class="top__lang" role="group" aria-label={t(lang, "nav.lang")}>
       {LANGS.map((l) => (
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>

@@ -11,6 +11,13 @@ import { SITE, media, url, type Lang } from "../config";
 import { t, tx } from "../i18n";
 import { story, outro, type Aside } from "../data/story";
 import { projects as all } from "../data/projects";
+import { small } from "../media";
+import Pic from "./Pic.astro";
+import Saying from "./Saying.astro";
+// the project shown up front, after the story (Igor's pick)
+const star = all.find((p) => p.slug === "star")!;
+const starPoints = star.blocks?.find((b) => b.type === "points") as { items: { text: import("../i18n").L }[] } | undefined;
+const starResult = starPoints?.items[2]?.text;
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
@@ -41,8 +48,9 @@ const words = (s: string) => {
 <div class="world" aria-hidden="true">
   <canvas data-mesh></canvas>
   <i class="world__veil"></i>
+  <p class="world__name" aria-hidden="true"><span>Igor</span><span>Lopes</span></p>
   <i class="world__halo"></i>
-  <canvas class="world__face" data-face={media("igor/face.webp")}></canvas>
+  <canvas class="world__face" data-face={media("igor/face-color.webp")}></canvas>
   <img class="world__photo" src={media("igor/face-photo.webp")} alt="" loading="lazy" decoding="async">
 </div>
 
@@ -51,16 +59,15 @@ const words = (s: string) => {
   <button class="hx__stage" type="button" aria-label={t(lang, "hero.tapAria")}
     data-taps={[1, 2, 3, 4].map((i) => t(lang, `hero.tap${i}` as any)).join("|")}>
     <canvas class="hx__jelly" aria-hidden="true"></canvas>
+    <span class="hx__hit" aria-hidden="true"></span>
     <span class="hx__tap" aria-hidden="true"><b>{t(lang, "hero.tap1")}</b></span>
   </button>
   <div class="hx__copy">
     <h1 id="hx-title" class="sr-only">{SITE.fullName}, {t(lang, "hero.title")}</h1>
-    <p class="hx__line">{t(lang, "hero.line")}</p>
   </div>
   <div class="hx__foot">
     <p class="hx__who"><strong>{SITE.fullName}</strong><span>{t(lang, "hero.title")}, {t(lang, "city")}</span></p>
     <a class="hx__down" href="#story">{t(lang, "hero.scroll")}<svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <p class="hx__langs">{t(lang, "hero.langs")}</p>
   </div>
 </section>
 
@@ -79,6 +86,32 @@ const words = (s: string) => {
   <p class="st__hint" aria-hidden="true"><span class="st__hint-n"><b>1</b>/{story.length}</span><span>{t(lang, "hero.keep")}</span><svg viewBox="0 0 12 16" width="12" height="16"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 </section>
 
+<Saying lang={lang} k="looking" />
+
+<section class="feat" data-theme="dark" aria-labelledby="feat-title">
+  <div class="feat__card card" data-card data-src={star.cover ? media(star.cover.src) : undefined}>
+    <a href={url(`/${lang}/work/star/`)} data-load data-load-img={star.cover ? media(star.cover.src) : undefined} data-load-name={star.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${star.name}`} tabindex="-1" aria-hidden="true">
+      <span class="card__media">
+        {star.cover && <span class="card__blur" style={`background-image:url(${small(star.cover.src)})`}></span>}
+        <span class="card__frame feat__frame">
+          <span class="card__pic">
+            {star.cover && <Pic class="card__img" src={star.cover.src} alt="" sizes="(max-width: 699px) 100vw, 60vw" />}
+            <canvas class="card__fx" aria-hidden="true"></canvas>
+          </span>
+        </span>
+        <span class="card__shine" aria-hidden="true"></span>
+      </span>
+    </a>
+  </div>
+  <div class="feat__text">
+    <h2 id="feat-title" class="feat__name">{star.name}</h2>
+    <p class="feat__line">{tx(star.where, lang)}</p>
+    {starResult && <p class="feat__result">{tx(starResult, lang)}</p>}
+    <p class="feat__meta"><span>{tx(star.tag, lang)}</span><span>{star.year}</span></p>
+    <a class="pill" href={url(`/${lang}/work/star/`)} data-load data-load-name={star.name}><span>{t(lang, "feat.open")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+  </div>
+</section>
+
 <section class="endx" data-theme="dark" aria-label={SITE.fullName} data-aside={JSON.stringify([say(outro)])} data-aside-end>
   <div class="endx__box">
     <p class="endx__line">{t(lang, "end.line")}</p>
@@ -91,5 +124,8 @@ const words = (s: string) => {
 
 <script>
   import { home } from "../scripts/home";
+  import { cards, reveals } from "../scripts/work";
   home();
+  cards();
+  reveals();
 </script>

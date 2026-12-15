@@ -82,6 +82,7 @@ function marquee() {
   pauseBtn?.addEventListener("click", () => {
     paused = !paused;
     pauseBtn.classList.toggle("is-paused", paused);
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "pause", i: paused ? 1 : 0 } }));
     pauseBtn.querySelector("span")!.textContent = (paused ? pauseBtn.dataset.play : pauseBtn.dataset.pause) || "";
   });
   let focused = false;
@@ -134,7 +135,7 @@ function marquee() {
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(tick); }, { rootMargin: "100px" }).observe(box);
 }
 
-function reveals() {
+export function reveals() {
   const els = document.querySelectorAll<HTMLElement>(".card, .lm, .ls__head");
   if (reduceMotion || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
   const io = new IntersectionObserver((entries) => {

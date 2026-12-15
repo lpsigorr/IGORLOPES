@@ -4,7 +4,9 @@
 import Base from "../../../layouts/Base.astro";
 import World from "../../../components/World.astro";
 import { url, type Lang } from "../../../config";
-import { langPaths, t, type UIKey } from "../../../i18n";
+import Saying from "../../../components/Saying.astro";
+import { faq } from "../../../data/faq";
+import { langPaths, t, tx, type UIKey } from "../../../i18n";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const TOOLS = "HTML, CSS, JavaScript, React, Vite, Astro, Node.js, Supabase, Gmail API, Claude API, Figma, Photoshop, Canva, After Effects, Premiere Pro, CapCut, ESP32, Arduino, 3D printing";
@@ -28,6 +30,20 @@ const facts: { k: UIKey; v: string }[] = [
         {facts.map((f) => <div><dt>{t(lang, f.k)}</dt><dd>{f.v}</dd></div>)}
       </dl>
       <a class="pill" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+    </div>
+  </section>
+
+  <Saying lang={lang} k="museum" />
+
+  <section class="faq" id="faq" data-theme="dark" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="faq__title">{t(lang, "faq.title")}</h2>
+    <div class="faq__list">
+      {faq.map((f, i) => (
+        <details class="faq__item" name="faq" open={i === 0}>
+          <summary><span class="faq__q">{tx(f.q, lang)}</span><i class="faq__mark" aria-hidden="true"></i></summary>
+          <div class="faq__a"><p>{tx(f.a, lang)}</p></div>
+        </details>
+      ))}
     </div>
   </section>
 </Base>

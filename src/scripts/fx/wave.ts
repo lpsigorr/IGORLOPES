@@ -25,12 +25,18 @@ export function wave(canvas: HTMLCanvasElement, src: string): Wave {
       draw(cg);
       return c;
     };
-    sharp = full((c) => c.drawImage(img, 0, 0, canvas.width, canvas.height));
+    // the picture cropped like the <img> under it (object-fit: cover, object-position: top), so they match exactly
+    const ca = W / Math.max(1, H), ia = img.naturalWidth / Math.max(1, img.naturalHeight);
+    const sw0 = ia > ca ? img.naturalHeight * ca : img.naturalWidth, sh0 = ia > ca ? img.naturalHeight : img.naturalWidth / ca;
+    const card = canvas.closest<HTMLElement>("[data-fx]");
+    const fx = Number(card?.dataset.fx ?? 0.5), fy = Number(card?.dataset.fy ?? 0);
+    const sx = (img.naturalWidth - sw0) * fx, sy = (img.naturalHeight - sh0) * fy; // like the <img>: at the card's focus
+    sharp = full((c) => c.drawImage(img, sx, sy, sw0, sh0, 0, 0, canvas.width, canvas.height));
     levels = BLOCKS.map((b) => {
       const sw = Math.max(1, Math.ceil(W / b)), sh = Math.max(1, Math.ceil(H / b));
       const s = document.createElement("canvas");
       s.width = sw; s.height = sh;
-      s.getContext("2d")!.drawImage(img, 0, 0, sw, sh);
+      s.getContext("2d")!.drawImage(img, sx, sy, sw0, sh0, 0, 0, sw, sh);
       return full((c) => { c.imageSmoothingEnabled = false; c.drawImage(s, 0, 0, sw * b * dpr, sh * b * dpr); });
     });
   };

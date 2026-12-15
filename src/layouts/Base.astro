@@ -8,8 +8,7 @@ import { LANGS, SITE, url, type Lang } from "../config";
 import { t, tx } from "../i18n";
 import { fun, tips, type BuddyLine } from "../data/buddy";
 import { projects } from "../data/projects";
-import displayFont from "../assets/fonts/anybody-latin-standard-normal.woff2?url";
-import textFont from "../assets/fonts/hanken-grotesk-latin-wght-normal.woff2?url";
+import textFont from "../assets/fonts/dm-sans-latin-opsz-normal.woff2?url";
 
 interface Props {
   lang: Lang;
@@ -68,7 +67,6 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
   <link rel="icon" href={url("/favicon.ico")} sizes="48x48">
   <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml">
   <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")}>
-  <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin>
   <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; } .page-head h1 { visibility: visible !important; } .row .row__name { opacity: 1 !important; transform: none !important; } .row { --drawn: 1 !important; }</style></noscript>
   <script is:inline>
