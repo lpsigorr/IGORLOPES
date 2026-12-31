@@ -26,6 +26,7 @@ export type Project = {
   kind: "case" | "lab";
   where: L; // one line: what it is
   roles: L; // short list for the index
+  result?: L; // one real result, shown on the cards (only a fact Igor gave)
   cover?: Img; // image for lists and previews (none = a typographic tile)
   coverX?: number; // where to keep the cover when a card crops its sides: 0 left, .5 centre (default), 1 right
   coverY?: number; // and when it crops top and bottom: 0 top (default), 1 bottom
@@ -61,6 +62,7 @@ const BRUSSELS: L = { en: "Brussels", fr: "Bruxelles", nl: "Brussel" };
 export const projects: Project[] = [
   {
     slug: "star",
+    result: { en: "From the first sketch to the campaign in four months.", fr: "Du premier croquis à la campagne en quatre mois.", nl: "Van de eerste schets tot de campagne in vier maanden." },
     name: "STAR",
     kind: "case",
     where: { en: "Streetwear collection for Soudesune, a YF Agency label.", fr: "Collection streetwear pour Soudesune, un label de YF Agency.", nl: "Streetwearcollectie voor Soudesune, een label van YF Agency." },
@@ -146,6 +148,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sparx",
+    result: { en: "A working prototype that logs every hit by zone.", fr: "Un prototype qui fonctionne et enregistre chaque coup par zone.", nl: "Een werkend prototype dat elke stoot per zone registreert." },
     name: "SPARX",
     kind: "case",
     where: { en: "Smart punching bag. Final-year project.", fr: "Sac de frappe intelligent. Projet de fin d'études.", nl: "Slimme bokszak. Afstudeerproject." },
@@ -205,6 +208,8 @@ export const projects: Project[] = [
   },
   {
     slug: "number-one",
+    coverX: 0, // keep the headline on the left of the site when a card crops the sides
+    result: { en: "Fully built and working in two months.", fr: "Complet et fonctionnel en deux mois.", nl: "Volledig gebouwd en werkend in twee maanden." },
     name: "Number One",
     kind: "case",
     where: { en: "Express delivery brand of the FB Logistics group.", fr: "Marque de livraison express du groupe FB Logistics.", nl: "Expresleveringsmerk van de FB Logistics-groep." },
@@ -262,56 +267,74 @@ export const projects: Project[] = [
     end: { en: "A new digital presence, photos of the real fleet, a quote calculator and two prototypes to build on.", fr: "Une nouvelle présence en ligne, des photos de la vraie flotte, un calculateur de devis et deux prototypes sur lesquels construire.", nl: "Een nieuwe online aanwezigheid, foto's van de echte vloot, een offertecalculator en twee prototypes om op verder te bouwen." },
   },
   {
-    slug: "prolux",
-    name: "Prolux & Co",
+    // FARCO replaced Prolux & Co (switched off in December 2026) on the site, at Igor's request (2026-12-31).
+    // Facts from Igor's FARCO notes; screens taken from the farcotoiture.be files.
+    slug: "farco",
+    coverX: 0, // keep the logo and the headline on the left of the site when a card crops the sides
+    name: "FARCO",
     kind: "case",
-    where: { en: "Roofer in Zaventem.", fr: "Couvreur à Zaventem.", nl: "Dakwerker in Zaventem." },
-    roles: { en: "Website FR and NL, Google Ads, visit tracking", fr: "Site FR et NL, Google Ads, suivi des visites", nl: "Website FR en NL, Google Ads, bezoekersmeting" },
-    cover: i("prolux/site-home-fr.webp", { en: "Prolux website, home page", fr: "Site Prolux, page d'accueil", nl: "Website van Prolux, homepage" }),
-    preview: { image: "prolux/site-home-fr.webp" },
-    tag: { en: "Website, Google Ads and tracking", fr: "Site web, Google Ads et suivi", nl: "Website, Google Ads en meting" },
+    where: { en: "Roofer in Brussels.", fr: "Couvreur à Bruxelles.", nl: "Dakwerker in Brussel." },
+    roles: { en: "Website FR and NL, Google profile, business cards, social pages", fr: "Site FR et NL, profil Google, cartes de visite, réseaux sociaux", nl: "Website FR en NL, Google-profiel, visitekaartjes, sociale media" },
+    result: { en: "Live at farcotoiture.be since December 2026.", fr: "En ligne sur farcotoiture.be depuis décembre 2026.", nl: "Online op farcotoiture.be sinds december 2026." },
+    cover: i("farco/site-home-fr.webp", { en: "FARCO website, home page", fr: "Site FARCO, page d'accueil", nl: "Website van FARCO, homepage" }),
+    preview: { image: "farco/site-home-fr.webp" },
+    tag: { en: "Website, Google profile, print and social", fr: "Site web, profil Google, print et réseaux", nl: "Website, Google-profiel, print en sociale media" },
     year: "2026",
-    place: { en: "Zaventem", fr: "Zaventem", nl: "Zaventem" },
-    client: { en: "Prolux & Co SRL", fr: "Prolux & Co SRL", nl: "Prolux & Co SRL" },
+    place: BRUSSELS,
+    client: { en: "FARCO SRL", fr: "FARCO SRL", nl: "FARCO SRL" },
+    links: [{ label: { en: "farcotoiture.be", fr: "farcotoiture.be", nl: "farcotoiture.be" }, href: "https://farcotoiture.be" }],
     credits: [
       { role: { en: "Website, FR and NL", fr: "Site web, FR et NL", nl: "Website, FR en NL" } },
-      { role: { en: "Google Ads", fr: "Google Ads", nl: "Google Ads" } },
-      { role: { en: "Visit tracking", fr: "Suivi des visites", nl: "Bezoekersmeting" } },
+      { role: { en: "Google Business Profile", fr: "Profil Google Business", nl: "Google Bedrijfsprofiel" } },
+      { role: { en: "Business cards", fr: "Cartes de visite", nl: "Visitekaartjes" } },
+      { role: { en: "Facebook and Instagram", fr: "Facebook et Instagram", nl: "Facebook en Instagram" } },
     ],
     blocks: [
       { type: "lead",
-        line: { en: "A roofing problem? Sorted.", fr: "Un problème de toiture ? On s'en occupe.", nl: "Een probleem met uw dak? Wij regelen het." },
-        text: { en: "A French and Dutch website, Google Ads and visit tracking for a new roofing company. Services named as problems, the phone one tap away.", fr: "Un site en français et en néerlandais, Google Ads et suivi des visites pour une nouvelle société de toiture. Les services nommés comme des problèmes, le téléphone à un clic.", nl: "Een website in het Frans en Nederlands, Google Ads en bezoekersmeting voor een nieuw dakbedrijf. Diensten benoemd als problemen, de telefoon met één tik bereikbaar." } },
+        line: { en: "A roofing problem? Sorted.", fr: "Un problème de toiture ? On s'en occupe.", nl: "Probleem met uw dak? Wij regelen het." },
+        text: { en: "A French and Dutch website, the Google profile, business cards and social pages for a roofing company in Brussels. The visitor picks a problem, not a service name, and the phone is one tap away.", fr: "Un site en français et en néerlandais, le profil Google, les cartes de visite et les réseaux sociaux d'une entreprise de toiture à Bruxelles. Le visiteur choisit un problème, pas un nom de service, et le téléphone est à un clic.", nl: "Een website in het Frans en Nederlands, het Google-profiel, visitekaartjes en sociale media voor een dakwerkbedrijf in Brussel. De bezoeker kiest een probleem, geen dienstnaam, en de telefoon is met één tik bereikbaar." } },
       { type: "points", items: [
-        { title: { en: "The brief", fr: "La demande", nl: "De vraag" }, text: { en: "A new roofing company had to be found, fast, by people with a problem on their roof.", fr: "Une nouvelle entreprise de toiture devait être trouvée, vite, par les gens qui ont un problème de toit.", nl: "Een nieuw dakwerkbedrijf moest snel gevonden worden door mensen met een probleem aan hun dak." } },
-        { title: { en: "What I made", fr: "Ce que j'ai fait", nl: "Wat ik maakte" }, text: { en: "The French and Dutch website, the Google Ads campaign and the visit tracking.", fr: "Le site en français et en néerlandais, la campagne Google Ads et le suivi des visites.", nl: "De Franse en Nederlandse website, de Google Ads-campagne en de bezoekersmeting." } },
-        { title: { en: "The result", fr: "Le résultat", nl: "Het resultaat" }, text: { en: "More than 1,000 appearances on Google, over 200 clicks to the site, and the first calls from new customers.", fr: "Plus de 1 000 affichages dans Google, plus de 200 clics vers le site et les premiers appels de nouveaux clients.", nl: "Meer dan 1.000 vertoningen in Google, meer dan 200 klikken naar de site en de eerste telefoontjes van nieuwe klanten." } },
+        { title: { en: "The brief", fr: "La demande", nl: "De vraag" }, text: { en: "A new roofing company in Brussels had to be found on Google, in French and Dutch, and look solid enough to call.", fr: "Une nouvelle entreprise de toiture à Bruxelles devait être trouvée sur Google, en français et en néerlandais, et inspirer assez confiance pour qu'on l'appelle.", nl: "Een nieuw dakwerkbedrijf in Brussel moest gevonden worden op Google, in het Frans en Nederlands, en betrouwbaar genoeg ogen om te bellen." } },
+        { title: { en: "What I made", fr: "Ce que j'ai fait", nl: "Wat ik maakte" }, text: { en: "The website in French and Dutch with a page for every job, the Google Business Profile, the business cards and the Facebook and Instagram pages.", fr: "Le site en français et en néerlandais avec une page par type de travaux, le profil Google Business, les cartes de visite et les pages Facebook et Instagram.", nl: "De website in het Frans en Nederlands met een pagina per soort werk, het Google Bedrijfsprofiel, de visitekaartjes en de Facebook- en Instagrampagina's." } },
+        { title: { en: "The result", fr: "Le résultat", nl: "Het resultaat" }, text: { en: "Live at farcotoiture.be since December 2026: a home page, seven service pages and a gallery of real jobs, in each language.", fr: "En ligne sur farcotoiture.be depuis décembre 2026 : une page d'accueil, sept pages de services et une galerie de vrais chantiers, dans chaque langue.", nl: "Online op farcotoiture.be sinds december 2026: een homepage, zeven dienstpagina's en een galerij met echte werven, in elke taal." } },
       ] },
       { type: "screens", layout: "one", items: [
-        web("prolux/site-home-fr.webp", { en: "Prolux website, home page in French", fr: "Site Prolux, page d'accueil en français", nl: "Website van Prolux, homepage in het Frans" }, "proluxtoiture.be"),
+        web("farco/site-home-fr.webp", { en: "FARCO website, home page in French", fr: "Site FARCO, page d'accueil en français", nl: "Website van FARCO, homepage in het Frans" }, "farcotoiture.be"),
       ] },
       { type: "screens", layout: "pair", items: [
-        phone("prolux/mobile-services.webp", { en: "Services picker on a phone", fr: "Le choix des services sur téléphone", nl: "De dienstenkeuze op een telefoon" }),
-        web("prolux/site-services.webp", { en: "Services named as problems: click your case, the solution shows up", fr: "Les services nommés comme des problèmes : on clique sur son cas, la solution s'affiche", nl: "Diensten benoemd als problemen: klik op uw geval en de oplossing verschijnt" }, "proluxtoiture.be/#services"),
-      ], caption: { en: "Pick your problem, get the answer and the phone number right away.", fr: "On choisit son problème, on obtient la solution et le numéro tout de suite.", nl: "Kies uw probleem en krijg meteen de oplossing en het nummer." } },
+        phone("farco/mobile-services.webp", { en: "The problem picker on a phone", fr: "Le choix du problème sur téléphone", nl: "De probleemkeuze op een telefoon" }),
+        web("farco/site-services.webp", { en: "Services named as problems: pick your case, the solution shows up", fr: "Les services nommés comme des problèmes : on choisit son cas, la solution s'affiche", nl: "Diensten benoemd als problemen: kies uw geval en de oplossing verschijnt" }, "farcotoiture.be/#services"),
+      ], caption: { en: "Pick your problem, get the answer and the number to call right away.", fr: "On choisit son problème, on obtient la solution et le numéro à appeler tout de suite.", nl: "Kies uw probleem en krijg meteen de oplossing en het nummer om te bellen." } },
       { type: "screens", layout: "two", items: [
-        web("prolux/site-home-nl.webp", { en: "Prolux website, home page in Dutch", fr: "Site Prolux, page d'accueil en néerlandais", nl: "Website van Prolux, homepage in het Nederlands" }, "proluxtoiture.be/nl"),
-        web("prolux/site-contact.webp", { en: "Contact and quote request", fr: "Contact et demande de devis", nl: "Contact en offerteaanvraag" }, "proluxtoiture.be/#contact"),
-      ] },
+        web("farco/site-home-nl.webp", { en: "FARCO website, home page in Dutch", fr: "Site FARCO, page d'accueil en néerlandais", nl: "Website van FARCO, homepage in het Nederlands" }, "farcotoiture.be/nl/"),
+        web("farco/site-page.webp", { en: "One of the service pages: roof repair", fr: "Une des pages de services : réparation de toiture", nl: "Een van de dienstpagina's: dakreparatie" }, "farcotoiture.be/fr/reparation-toiture.html"),
+      ], caption: { en: "A page for every job, in both languages, so Google sees a real site.", fr: "Une page par type de travaux, dans les deux langues, pour que Google voie un vrai site.", nl: "Een pagina per soort werk, in beide talen, zodat Google een echte site ziet." } },
       { type: "screens", layout: "two", items: [
-        web("prolux/site-work.webp", { en: "Work gallery: gutters and zinc", fr: "Galerie des travaux : gouttières et zinguerie", nl: "Galerij van het werk: goten en zinkwerk" }, "proluxtoiture.be/#travaux"),
-        web("prolux/site-work-2.webp", { en: "Work gallery: cleaning and moss removal", fr: "Galerie des travaux : nettoyage et démoussage", nl: "Galerij van het werk: reiniging en ontmossing" }, "proluxtoiture.be/nl/#travaux"),
+        web("farco/site-work.webp", { en: "Work gallery: real jobs, no stock photos", fr: "Galerie des réalisations : de vrais chantiers, pas de photos de banque d'images", nl: "Galerij van het werk: echte werven, geen stockfoto's" }, "farcotoiture.be/#realisations"),
+        web("farco/site-work-2.webp", { en: "Before and after a moss removal", fr: "Avant et après un démoussage", nl: "Voor en na een ontmossing" }, "farcotoiture.be/#realisations"),
       ] },
-      { type: "stats", items: [
-        { num: { en: "1,000+", fr: "1 000+", nl: "1.000+" }, label: { en: "times shown on Google", fr: "affichages dans Google", nl: "vertoningen in Google" } },
-        { num: "200+", label: { en: "clicks to the site from Google Ads", fr: "clics vers le site depuis Google Ads", nl: "klikken naar de site via Google Ads" } },
-        { num: "×3", label: { en: "clicks in the second week, compared with the first", fr: "clics la deuxième semaine, par rapport à la première", nl: "klikken in de tweede week, tegenover de eerste" } },
-      ], note: { en: "And the first phone calls from new customers.", fr: "Et les premiers appels de nouveaux clients.", nl: "En de eerste telefoontjes van nieuwe klanten." } },
+      { type: "screens", layout: "one", items: [
+        web("farco/site-contact.webp", { en: "Contact and free quote request", fr: "Contact et demande de devis gratuit", nl: "Contact en gratis offerteaanvraag" }, "farcotoiture.be/#contact"),
+      ] },
+      { type: "colors", items: [
+        { name: { en: "Paper", fr: "Papier", nl: "Papier" }, hex: "#F1EEE8" },
+        { name: { en: "Ink", fr: "Encre", nl: "Inkt" }, hex: "#0E0E0E" },
+        { name: { en: "Orange", fr: "Orange", nl: "Oranje" }, hex: "#FC4D02" },
+      ] },
+      { type: "label", text: { en: "Print and social", fr: "Print et réseaux", nl: "Print en sociale media" } },
+      { type: "images", layout: "two", paper: true, items: [
+        i("farco/card-front.webp", { en: "FARCO business card, front", fr: "Carte de visite FARCO, recto", nl: "Visitekaartje van FARCO, voorkant" }),
+        i("farco/card-back.webp", { en: "FARCO business card, back", fr: "Carte de visite FARCO, verso", nl: "Visitekaartje van FARCO, achterkant" }),
+      ] },
+      { type: "images", layout: "wide", items: [
+        i("farco/facebook-cover.webp", { en: "FARCO Facebook cover", fr: "Couverture Facebook de FARCO", nl: "Facebookomslag van FARCO" }),
+      ] },
     ],
-    end: { en: "Found on Google, and the phone started ringing.", fr: "Trouvé sur Google, et le téléphone a commencé à sonner.", nl: "Gevonden op Google, en de telefoon begon te rinkelen." },
+    end: { en: "Live in French and Dutch, with a page for every job.", fr: "En ligne en français et en néerlandais, avec une page par type de travaux.", nl: "Online in het Frans en Nederlands, met een pagina per soort werk." },
   },
   {
     slug: "ehb-arcade",
+    result: { en: "Selected for the fair, then played in the school hallway.", fr: "Choisie pour le salon, puis jouée dans le couloir de l'école.", nl: "Gekozen voor de beurs, daarna bespeeld in de schoolgang." },
     name: "EHB Arcade",
     kind: "case",
     where: { en: "A working arcade machine with its own game.", fr: "Une vraie borne d'arcade, avec son propre jeu.", nl: "Een werkende arcadekast met een eigen spel." },

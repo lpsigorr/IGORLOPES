@@ -25,11 +25,11 @@ const here = (p: string) => path.startsWith(p) ? "page" : undefined;
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>
       ))}
     </div>
-    <button class="top__navsound" type="button" data-sound aria-pressed="false"><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
+    <button class="top__navsound" type="button" data-sound aria-pressed="false" title={t(lang, "sound.title")}><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
     <p class="top__navfoot">{t(lang, "contact.or")} <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
   </nav>
   <div class="top__tools">
-    <button class="top__sound" type="button" data-sound aria-pressed="false"><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
+    <button class="top__sound" type="button" data-sound aria-pressed="false" title={t(lang, "sound.title")}><svg class="snd__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6h2.7L9 3v10L5.2 10H2.5z" fill="currentColor"/><path class="snd__x" d="M11 6l3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__label">{t(lang, "sound.label")}</span></button>
     <div class="top__lang" role="group" aria-label={t(lang, "nav.lang")}>
       {LANGS.map((l) => (
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>

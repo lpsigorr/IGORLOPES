@@ -1,9 +1,12 @@
 /* Going from page to page: the same pixel wave as the Work cards. Click a link and dark pixels spread out
    from where you clicked, with a mint glow at the wave's front, until the screen is covered; a small mint
    capsule shows where you're going. The next page is fetched during the wave, so the wait is the wave.
-   The new page opens covered and the pixels clear away from the same spot.
-   Every link to another page of this site takes part; new tabs, modified clicks, downloads, links to a place
-   on the same page and data-no-wave links don't. Skipped entirely with reduced motion. */
+   Then the new page is swapped in under the cover (Astro's ClientRouter: no reload, so the music goes on)
+   and the pixels clear away from the same spot once it is set up.
+   The router takes every link to another page of this site (and back and forward); new tabs, modified
+   clicks, downloads and links to a place on the same page stay with the browser. A page the router can't
+   take (one without it, like the 404) is a full load: it opens covered and clears the same way.
+   Skipped entirely with reduced motion. */
 import { reduceMotion } from "../gl/gl";
 
 const NIGHT = "3, 18, 14", MINT = "124, 229, 119";
@@ -15,7 +18,8 @@ function overlay(name = "") {
   el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<canvas></canvas>${name ? `<p class="pw__name"><span></span><b></b></p>` : ""}`;
   if (name) el.querySelector("b")!.textContent = name;
-  document.body.appendChild(el);
+  // on <html>, beside the body, so it stays on screen while the body is swapped
+  document.documentElement.appendChild(el);
   return el;
 }
 
@@ -53,7 +57,7 @@ function wave(canvas: HTMLCanvasElement, mode: "cover" | "clear", ox: number, oy
 
 export function transitions() {
   const root = document.documentElement;
-  // arriving: the page was opened covered (see the inline script in Base.astro); clear it
+  // arriving by a full load: the page was opened covered (see the inline script in Base.astro); clear it
   let from: { x: number; y: number } | null = null;
   try { from = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY); } catch {}
   if (from && !reduceMotion) {
@@ -68,30 +72,44 @@ export function transitions() {
   } else root.classList.remove("pw-in");
   if (reduceMotion) return;
 
-  let busy = false;
-  document.addEventListener("click", async (e) => {
-    const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
-    if (!a || busy || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || a.hasAttribute("data-no-wave")) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
-    if (url.pathname === location.pathname && url.search === location.search) return; // same page (or a place on it)
-    e.preventDefault();
-    busy = true;
-    const name = (a.dataset.loadName || a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 38);
-    const el = overlay(name);
-    dispatchEvent(new CustomEvent("sfx", { detail: { name: "page" } }));
-    const x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2;
-    const fetched = fetch(url.href, { credentials: "same-origin" }).catch(() => null);
-    await wave(el.querySelector("canvas")!, "cover", x, y, 620);
-    el.classList.add("is-full");
-    await Promise.race([fetched, new Promise((r) => setTimeout(r, 900))]);
-    try { sessionStorage.setItem(KEY, JSON.stringify({ x: x / innerWidth, y: y / innerHeight })); } catch {}
-    location.href = url.href;
+  // where the wave starts: the pointer when it went down on the link, else the link's middle, else the screen's
+  let downX = -1, downY = -1, downAt = 0;
+  addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; downAt = performance.now(); }, { capture: true, passive: true });
+
+  let el: HTMLElement | null = null, covering: Promise<void> | null = null, ox = 0, oy = 0;
+  document.addEventListener("astro:before-preparation", (e) => {
+    const ev = e as Event & { loader: () => Promise<void>; sourceElement?: Element; signal: AbortSignal };
+    const load = ev.loader;
+    const a = ev.sourceElement instanceof HTMLElement ? ev.sourceElement : null;
+    ev.loader = async () => {
+      if (!el) {
+        // a new wave (a second click during one keeps the cover that is already there)
+        const r = a?.getBoundingClientRect();
+        const fresh = performance.now() - downAt < 1500 && downX >= 0;
+        ox = fresh ? downX : r && r.width ? r.left + r.width / 2 : innerWidth / 2;
+        oy = fresh ? downY : r && r.height ? r.top + r.height / 2 : innerHeight / 2;
+        const name = (a?.dataset.loadName || a?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 38);
+        el = overlay(name);
+        dispatchEvent(new CustomEvent("sfx", { detail: { name: "page" } }));
+        const mine = el;
+        covering = wave(el.querySelector("canvas")!, "cover", ox, oy, 620).then(() => { mine.classList.add("is-full"); });
+      }
+      await Promise.all([load(), covering]);
+      // in case the router has to load the page in full after all (it opens covered and clears from here)
+      try { sessionStorage.setItem(KEY, JSON.stringify({ x: ox / innerWidth, y: oy / innerHeight })); } catch {}
+    };
+  });
+  // the new page is in and set up: the cover clears from the same spot
+  addEventListener("page:start", () => {
+    try { sessionStorage.removeItem(KEY); } catch {}
+    if (!el) return;
+    const done = el; el = null; covering = null;
+    done.classList.remove("is-full"); // the capsule fades out as the pixels go
+    wave(done.querySelector("canvas")!, "clear", ox, oy, 720).then(() => done.remove());
   });
 
-  // coming back with the browser's back button: no leftover cover
+  // coming back to a page kept by the browser (back button after a full load): no leftover cover
   addEventListener("pageshow", (e) => {
-    if ((e as PageTransitionEvent).persisted) { document.querySelectorAll(".pw").forEach((x) => x.remove()); busy = false; root.classList.remove("pw-in"); }
+    if ((e as PageTransitionEvent).persisted) { document.querySelectorAll(".pw").forEach((x) => x.remove()); el = null; covering = null; root.classList.remove("pw-in"); }
   });
 }

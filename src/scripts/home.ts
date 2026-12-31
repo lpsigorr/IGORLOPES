@@ -1,7 +1,10 @@
 /* The home page's own behaviour (the shared layer, buddy, loader and cursor, is in play.ts).
-   - Hero: the cube. Drag to spin it, hover to dent it. Click it (or press Enter on it): the label goes
-     "Click me", "Keep clicking", "Harder", "One more", each click squashes it harder, and the last one
-     bursts it into the points of Igor's face.
+   - Hero: the cube of green resin. Drag to spin it. Each click (or tap, or Enter) turns it into the next thing
+     Igor loves, with his reason under it: green, boxing, chess, art, travel, food (a boxing glove, a chess king,
+     a brush, a plane, a burger). The click after the burger bursts it into the points of Igor's face.
+     Scrolling, a swipe up, a scroll key or an in-page link bursts it at once.
+   - A phone: no cube to click; the face gathers from its points by itself as the page opens, with the name behind
+     it. The story lights up line by line as you scroll, but the page is never moved for you (see gl/gl.ts).
    - Story: short batches, each settling in the middle of the screen before it fades in word by word, and
      fading out before the next arrives. A "keep scrolling" cue (with the batch number) stays at the bottom and
      bounces when you stop. The face loosens into a faint cloud behind the text.
@@ -9,35 +12,74 @@
    Reduced motion: the story is lit from the start, the face fades in without flying. */
 import { Jelly } from "./gl/jelly";
 import { face, type Face } from "./gl/face";
-import { reduceMotion, finePointer } from "./gl/gl";
+import { reduceMotion, finePointer, phone } from "./gl/gl";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const TAPS = 4;
+// the order of the shapes (their numbers in the shader: 0 cube, 1 glove, 2 king, 3 brush, 4 burger, 5 plane):
+// green, boxing, chess, art, travel, then food (the food of the places he travels to)
+const ORDER = [0, 1, 2, 3, 5, 4];
+// how each shape is held: the cube, the king and the burger turn round; the glove, the brush and the plane
+// read best from one side, so they sway gently around it (see Jelly.yawHome)
+const POSE: Record<number, { pitch: number; home: number | null; swing?: number }> = {
+  0: { pitch: -0.62, home: null },
+  1: { pitch: -0.18, home: 0.1, swing: 0.32 },
+  2: { pitch: -0.2, home: null },
+  3: { pitch: -0.22, home: 0.3, swing: 0.4 },
+  4: { pitch: -0.45, home: null },
+  5: { pitch: -0.34, home: 0.85, swing: 0.4 },
+};
+// this visit of the page: every listener on the window or the document ends with it (see page.ts)
+let signal!: AbortSignal;
 
 function hero(f: Face) {
   const hx = document.querySelector<HTMLElement>(".hx");
   const canvas = hx?.querySelector<HTMLCanvasElement>(".hx__jelly");
   const stage = hx?.querySelector<HTMLButtonElement>(".hx__stage");
   const tap = hx?.querySelector<HTMLElement>(".hx__tap b");
+  const why = hx?.querySelector<HTMLElement>(".hx__why");
   if (!hx || !canvas || !stage || !tap) return;
-  const labels = (stage.dataset.taps || "").split("|");
+  // a phone: no cube; the face gathers from its points by itself, the name behind it (what the burst shows on a computer)
+  if (phone) {
+    setTimeout(() => {
+      if (signal.aborted) return;
+      f.appear();
+      const w = document.querySelector<HTMLElement>(".world");
+      w?.classList.add("is-named"); w?.style.setProperty("--halo", "1");
+    }, 300);
+    return;
+  }
+  const labels = (stage.dataset.taps || "").split("|"); // the first shape, the ones in between, the last one
+  let likes: [string, string][] = [];
+  try { likes = JSON.parse(stage.dataset.likes || "[]"); } catch {}
   const j = new Jelly(canvas, { floor: 0, ice: 1 });
+  j.core = j.coreTo = 1; // the glass cube holds its liquid; the objects it becomes are solid glass
   if (!j.ok || !f.ok) { hx.classList.add("no-gl"); return; }
   // the page only scrolls once the cube is burst (not with reduced motion, and not when coming back mid-page).
   // Clicking it 4 times is the fun way; scrolling, swiping up, a scroll key or an in-page link bursts it at once,
   // so nobody is ever stuck on the first screen.
   const lock = !reduceMotion && scrollY < 40 && !location.hash;
   if (lock) { document.documentElement.classList.add("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: true })); hx.classList.add("is-held"); }
+  else hx.classList.add("is-free"); // the hero is not held: its name may show
 
-  let count = 0, burst = false;
-  const pop = () => { tap.parentElement!.classList.remove("is-pop"); void tap.offsetWidth; tap.parentElement!.classList.add("is-pop"); };
+  let step = 0, burst = false;
+  const pop = (el: HTMLElement) => { el.classList.remove("is-pop"); void el.offsetWidth; el.classList.add("is-pop"); };
+  const say = (title: string, reason: string) => {
+    if (!why) return;
+    why.querySelector("b")!.textContent = title;
+    why.querySelector("span")!.textContent = reason;
+    pop(why);
+  };
+  // a link clicked while the page is held (the skip link to the work): followed once the page is free
+  let after: HTMLElement | null = null;
   const explode = () => {
     burst = true;
     hx.classList.add("is-burst");
+    if (why) { why.querySelector("b")!.textContent = ""; why.querySelector("span")!.textContent = stage.dataset.me || ""; pop(why); }
     dispatchEvent(new CustomEvent("sfx", { detail: { name: "burst" } }));
     stage.disabled = true;
     j.kick(1.75, 3.2);
     setTimeout(() => {
+      if (signal.aborted) return;
       const r = canvas.getBoundingClientRect();
       f.burst(r.left + r.width / 2, r.top + r.height * 0.52);
       hx.classList.add("is-face");
@@ -45,38 +87,63 @@ function hero(f: Face) {
       document.querySelector<HTMLElement>(".world")?.style.setProperty("--halo", "1");
     }, reduceMotion ? 0 : 160);
     // and now the page may scroll
-    setTimeout(() => { document.documentElement.classList.remove("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: false })); hx.classList.remove("is-held"); }, reduceMotion ? 0 : 900);
+    setTimeout(() => {
+      if (signal.aborted) return;
+      document.documentElement.classList.remove("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: false })); hx.classList.remove("is-held");
+      if (after) {
+        const el = after; after = null;
+        // stop just under the top bar, so the section's title shows
+        const bar = (document.querySelector<HTMLElement>(".top")?.offsetHeight ?? 0) + 8;
+        dispatchEvent(new CustomEvent("scroll-go", { detail: { y: Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top - bar)), done: () => el.focus({ preventScroll: true }) } }));
+      }
+    }, reduceMotion ? 0 : 900);
     // the cube's canvas goes away for good, and its loop with it
     setTimeout(() => { canvas.style.display = "none"; }, 900);
   };
   // trying to move on before the burst: it bursts, and the page is free
   if (lock) {
     const go = () => { if (!burst) explode(); };
-    addEventListener("wheel", (e) => { if (e.deltaY > 0) go(); }, { passive: true });
+    addEventListener("wheel", (e) => { if (e.deltaY > 0) go(); }, { passive: true, signal });
     let ty = 0, onCube = false;
-    addEventListener("touchstart", (e) => { ty = e.touches[0]?.clientY ?? 0; onCube = !!(e.target as Element).closest?.(".hx__stage"); }, { passive: true });
+    addEventListener("touchstart", (e) => { ty = e.touches[0]?.clientY ?? 0; onCube = !!(e.target as Element).closest?.(".hx__stage"); }, { passive: true, signal });
     // a swipe up anywhere but on the cube (dragging the cube spins it)
-    addEventListener("touchmove", (e) => { if (!onCube && ty - (e.touches[0]?.clientY ?? ty) > 24) go(); }, { passive: true });
+    addEventListener("touchmove", (e) => { if (!onCube && ty - (e.touches[0]?.clientY ?? ty) > 24) go(); }, { passive: true, signal });
     addEventListener("keydown", (e) => {
       if (!["ArrowDown", "PageDown", "End", " "].includes(e.key)) return;
       if (e.key === " " && (e.target as Element).closest?.("a, button, input, textarea, select")) return;
       go();
-    });
+    }, { signal });
     // the skip link, "Scroll down" and any other link within the page
-    document.addEventListener("click", (e) => { if ((e.target as Element).closest?.('a[href^="#"]')) go(); });
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const to = a.getAttribute("href") || "";
+      if (!burst && to.length > 1 && to !== "#story") after = document.querySelector<HTMLElement>(to);
+      go();
+    }, { signal });
   }
-  let dragging = false, lx = 0, ly = 0, moved = 0, lastT = 0;
-  stage.addEventListener("click", () => {
-    if (burst || moved > 6) return;
-    count++;
-    dispatchEvent(new CustomEvent("sfx", { detail: { name: "cube", i: count } }));
-    if (count >= TAPS) { explode(); return; }
-    tap.textContent = labels[count] || labels[labels.length - 1];
-    pop();
-    // each click squashes harder and wobbles longer
-    j.kick(0.72 - count * 0.06, 1.4 + count * 0.7);
-    j.wob.v += count * 1.6;
-  });
+  let dragging = false, lx = 0, ly = 0, moved = 0, lastT = 0, sx = 0, sy = 0;
+  // the next thing, on a click only: it melts into a drop of resin and the drop takes the new shape (about a
+  // second); a click while it is still turning is kept for right after
+  let queued = false;
+  const next = () => {
+    if (burst) return;
+    if (step >= ORDER.length - 1) { explode(); return; }
+    if (j.blend < 1) { queued = true; return; }
+    const id = ORDER[step + 1];
+    if (!j.morphTo(id, 1.0)) return;
+    step++;
+    const pose = POSE[id];
+    j.restPitch = pose.pitch; j.yawHome = pose.home; j.yawSwing = pose.swing ?? 0.45;
+    j.iceTo = id === 0 ? 1 : 0.55; j.coreTo = id === 0 ? 1 : 0; // the objects are solid glass, so their shapes read at once
+    j.kick(0.8, 1.5); j.vyaw += 4;
+    dispatchEvent(new CustomEvent("sfx", { detail: { name: "cube", i: step } }));
+    tap.textContent = step === ORDER.length - 1 ? labels[2] || "" : labels[1] || "";
+    pop(tap.parentElement!);
+    if (likes[step]) say(likes[step][0], likes[step][1]);
+  };
+  j.onFrame = () => { if (queued && j.blend >= 1) { queued = false; next(); } };
+  stage.addEventListener("click", () => { if (!burst && moved <= 6) next(); });
   if (reduceMotion) return;
 
   const local = (e: PointerEvent) => {
@@ -86,7 +153,8 @@ function hero(f: Face) {
   };
   stage.addEventListener("pointerdown", (e) => {
     if (burst) return;
-    dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; lastT = performance.now();
+    dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; lastT = performance.now(); sx = sy = 0;
+    j.held = true; j.vyaw = j.vpitch = 0;
     stage.setPointerCapture(e.pointerId);
     const [x, y] = local(e);
     j.press(x, y, true);
@@ -98,8 +166,12 @@ function hero(f: Face) {
       const now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
       const dx = e.clientX - lx, dy = e.clientY - ly;
       moved += Math.abs(dx) + Math.abs(dy);
-      j.yaw += dx * 0.011; j.pitch = clamp(j.pitch + dy * 0.008, -1.4, 0.6);
-      j.vyaw = clamp(dx * 0.011 / dt, -14, 14); j.vpitch = clamp(dy * 0.008 / dt, -8, 8);
+      // the side facing you follows the pointer, like turning a real thing in your hand: about one radian for
+      // each object-radius on screen; across turns it round its upright, up and down tips it toward or away
+      const r = canvas.getBoundingClientRect(), k = 1.1 / (0.27 * Math.min(r.width, r.height));
+      j.yaw -= dx * k; j.pitch = clamp(j.pitch - dy * k, -1.45, 1.1);
+      // its speed, smoothed, for the throw when it is let go
+      sx = sx * 0.5 + (-dx * k / dt) * 0.5; sy = sy * 0.5 + (-dy * k / dt) * 0.5;
       lx = e.clientX; ly = e.clientY; lastT = now;
       j.press(x, y, true);
     } else if (finePointer) {
@@ -109,6 +181,10 @@ function hero(f: Face) {
   const up = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    // thrown if it was moving when let go, still if the pointer had stopped
+    const still = performance.now() - lastT > 90;
+    j.vyaw = still ? 0 : clamp(sx, -12, 12); j.vpitch = still ? 0 : clamp(sy, -6, 6);
+    j.held = false;
     const [x, y] = local(e);
     j.press(x, y, finePointer && Math.hypot(x, y) < 0.8);
   };
@@ -120,7 +196,7 @@ function hero(f: Face) {
   addEventListener("scroll", () => {
     const d = scrollY - lastY; lastY = scrollY;
     if (!burst) j.wob.v += clamp(Math.abs(d) * 0.05, 0, 2.5);
-  }, { passive: true });
+  }, { passive: true, signal });
   // a hello when the page opens
   setTimeout(() => j.kick(1.3, 1.2), 450);
 }
@@ -162,6 +238,7 @@ function story() {
 
   let busy = false, idle = 0, settle = 0, touching = false;
   const go = (i: number) => {
+    if (signal.aborted) return; // a late timer from a page already left
     busy = true;
     dispatchEvent(new CustomEvent("scroll-go", { detail: { y: spot(i), done: () => { busy = false; } } }));
   };
@@ -194,16 +271,17 @@ function story() {
     if (k === null) return;
     e.preventDefault();
     if (!busy) go(k);
-  });
+  }, { signal });
 
-  // a phone: inside the story the finger drives the page itself, so a swipe can never fly past a line
-  if (!fine && !reduceMotion) {
+  // a touch screen (a tablet; never a phone, whose scroll stays its own): inside the story the finger drives the page
+  // itself, so a swipe can never fly past a line
+  if (!fine && !reduceMotion && !phone) {
     let y0 = 0, sy = 0, dir = 0, active = false, lastY = 0, lastT = 0, v = 0;
     addEventListener("touchstart", (e) => {
       active = false; dir = 0;
       if (e.touches.length !== 1) return;
       sy = lastY = e.touches[0].clientY; lastT = performance.now(); y0 = scrollY; v = 0;
-    }, { passive: true });
+    }, { passive: true, signal });
     addEventListener("touchmove", (e) => {
       if (e.touches.length !== 1) { active = false; return; }
       const cy = e.touches[0].clientY, now = performance.now();
@@ -218,7 +296,7 @@ function story() {
       if (!active) return;
       if (e.cancelable) e.preventDefault();
       window.scrollTo(0, y0 + dy);
-    }, { passive: false });
+    }, { passive: false, signal });
     addEventListener("touchend", () => {
       if (!active) return;
       active = false;
@@ -231,16 +309,16 @@ function story() {
         blocks.forEach((_, i) => { const di = Math.abs(spot(i) - y0); if (di < d) { d = di; back = i; } });
         go(back);
       }
-    });
-    addEventListener("touchcancel", () => { if (active) { active = false; rest(); } });
+    }, { signal });
+    addEventListener("touchcancel", () => { if (active) { active = false; rest(); } }, { signal });
   }
 
   // a phone (or a scrollbar drag): if the page stops between two lines, it settles on the nearest one
   // or between the hero and the first line (only up to the last line, so leaving the story is never held back)
-  addEventListener("touchstart", () => { touching = true; clearTimeout(settle); }, { passive: true });
-  addEventListener("touchend", () => { touching = false; }, { passive: true });
+  addEventListener("touchstart", () => { touching = true; clearTimeout(settle); }, { passive: true, signal });
+  addEventListener("touchend", () => { touching = false; }, { passive: true, signal });
   const rest = () => {
-    if (busy || touching || reduceMotion) return;
+    if (busy || touching || reduceMotion || phone) return;
     const n = blocks.length, y = scrollY;
     if (y <= 3 || y >= spot(n - 1) - 3) return;
     const { at, d } = nearest();
@@ -268,8 +346,8 @@ function story() {
     // stopped for a moment? it bounces to say: keep going
     if (show && !reduceMotion) idle = window.setTimeout(() => hint.classList.add("is-nudge"), 2200);
   };
-  addEventListener("scroll", set, { passive: true });
-  addEventListener("resize", set);
+  addEventListener("scroll", set, { passive: true, signal });
+  addEventListener("resize", set, { signal });
   set();
 }
 
@@ -294,17 +372,26 @@ function scroll(f: Face) {
     w.style.setProperty("--halo", f.on ? (1 - out * (1 - back)).toFixed(3) : "0");
     if (!f.on && back > 0.4) f.appear();
   };
-  addEventListener("scroll", set, { passive: true });
-  addEventListener("resize", set);
+  addEventListener("scroll", set, { passive: true, signal });
+  addEventListener("resize", set, { signal });
   set();
 }
 
-export function home() {
+export function home(sig: AbortSignal) {
+  signal = sig;
   const canvas = document.querySelector<HTMLCanvasElement>(".world__face");
-  const f = canvas ? face(canvas, canvas.dataset.face || "") : null;
+  // a phone: the bust stands just above the words at the bottom of the first screen
+  const hx = document.querySelector<HTMLElement>(".hx"), who = hx?.querySelector<HTMLElement>(".hx__who");
+  const lift = phone && hx && who ? () => hx.offsetHeight - who.offsetTop + 14 : undefined;
+  const f = canvas ? face(canvas, canvas.dataset.face || "", { lift }) : null;
   if (!f || !f.ok) document.querySelector(".world")?.classList.add("no-face");
   const ff = f && f.ok ? f : ({ ok: false, burst() {}, appear() {}, setScatter() {}, on: true } as unknown as Face);
   hero(ff);
   story();
   scroll(ff);
+  return () => {
+    // leaving while the cube still holds the page: the next page must scroll
+    if (document.documentElement.classList.contains("is-locked")) dispatchEvent(new CustomEvent("scroll-lock", { detail: false }));
+    (window as unknown as { __wheelGate?: unknown }).__wheelGate = undefined;
+  };
 }

@@ -3,16 +3,20 @@
    - Magnets: big calls to action lean toward the pointer ([data-magnet]).
    - Reveals: big type rises line by line out of its own line; pictures open upward like a blind,
      the picture settling inside its frame. Everything else keeps the gentle fade of the engine.
-   Only transform, opacity and clipping move. Nothing here runs when motion is reduced. */
+   Only transform, opacity and clipping move. Nothing here runs when motion is reduced.
+   Set up for each page (page.ts) and taken down with it. */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { onPage } from "./page";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const OUT = "expo.out";
 
+onPage((signal) => {
+const offs: (() => void)[] = [];
 if (!reduce) {
   /* ---------- lamps ---------- */
   const lamps: { host: HTMLElement; el: HTMLElement; x: number; y: number; tx: number; ty: number; seed: number }[] = [];
@@ -25,8 +29,8 @@ if (!reduce) {
     lamps.push({ host, el, x: r.width * 0.75, y: r.height * 0.2, tx: r.width * 0.75, ty: r.height * 0.2, seed: i * 1.7 });
   });
   let px = -1, py = -1;
-  if (fine) addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
-  if (lamps.length) gsap.ticker.add((t) => {
+  if (fine) addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; }, { passive: true, signal });
+  const glow = (t: number) => {
     for (const L of lamps) {
       const r = L.host.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) continue;
@@ -35,7 +39,8 @@ if (!reduce) {
       L.x += (L.tx - L.x) * 0.06; L.y += (L.ty - L.y) * 0.06;
       L.el.style.transform = `translate3d(${L.x.toFixed(1)}px,${L.y.toFixed(1)}px,0)`;
     }
-  });
+  };
+  if (lamps.length) { gsap.ticker.add(glow); offs.push(() => gsap.ticker.remove(glow)); }
 
   /* ---------- magnets ---------- */
   if (fine) document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
@@ -47,6 +52,8 @@ if (!reduce) {
       toY((e.clientY - (r.top + r.height / 2)) * 0.28);
     });
     el.addEventListener("pointerleave", () => { toX(0); toY(0); });
+    // its two tweens live in gsap's own timeline: left there, they would keep the whole old page in memory
+    offs.push(() => gsap.killTweensOf(el));
   });
 
   /* ---------- reveals ---------- */
@@ -55,6 +62,7 @@ if (!reduce) {
   const lineSel = ".page-head h1, .case__lead, .case__end, .about__lead, .credits__name, .lab__head h1, .lab__head h2, .outro-none";
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   ready.then(() => {
+    if (signal.aborted) return;
     document.querySelectorAll<HTMLElement>(lineSel).forEach((el) => {
       const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "fx-line" });
       el.classList.add("fx-lines");
@@ -90,6 +98,7 @@ if (!reduce) {
       io.unobserve(el);
     }), { rootMargin: "0px 0px -8% 0px" });
     rows.forEach((r) => io.observe(r));
+    offs.push(() => io.disconnect());
   }
 } else {
   document.querySelectorAll(".row").forEach((r) => r.classList.add("is-in"));
@@ -109,9 +118,12 @@ if (!reduce) {
       idle = window.setTimeout(() => { if (prog() < 0.87) cue.classList.add("is-idle"); }, prog() < 0.01 ? 3200 : 2400);
     };
     const check = () => { seq.classList.toggle("has-started", prog() > 0.01); };
-    window.addEventListener("scroll", () => { check(); wait(); }, { passive: true });
+    window.addEventListener("scroll", () => { check(); wait(); }, { passive: true, signal });
     // the engine smooths the scroll, so read the settled progress a moment later too
-    window.addEventListener("scroll", () => { setTimeout(check, 400); }, { passive: true });
+    window.addEventListener("scroll", () => { setTimeout(check, 400); }, { passive: true, signal });
     check(); wait();
+    offs.push(() => clearTimeout(idle));
   }
 }
+return () => offs.forEach((f) => f());
+}, -8);

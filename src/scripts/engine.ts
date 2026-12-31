@@ -7,18 +7,25 @@
    - Custom cursor, hover previews, header colour per section, videos that only play while visible.
    - prefers-reduced-motion: no pinning, no flying, everything still.
    One clock runs everything (GSAP's ticker), and only transform, opacity and clipping change
-   while scrolling, so the page stays smooth. */
+   while scrolling, so the page stays smooth.
+   The smooth scroll, the cursor and the clock live for the whole visit (pages change without a reload, see
+   page.ts); what reads the page (sequences, previews, reveals, header colours, menu, form) is set up by
+   pageInit() for each page and taken down with it. */
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { onPage } from "./page";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const root = document.documentElement;
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const phoneSize = window.matchMedia("(max-width: 759px)").matches; // see gl/gl.ts
+const reduce = prefersStill;
 const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 // the page head sets these before the first paint; repeated here in case that script was blocked
 root.classList.add(reduce ? "is-still" : "is-moving");
+if (phoneSize) root.classList.add("is-phone");
 if (fine) root.classList.add("has-mouse");
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -45,7 +52,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 addEventListener("scroll-go", (e) => {
   const { y, done } = (e as CustomEvent<{ y: number; done?: () => void }>).detail;
   if (lenis) lenis.scrollTo(y, { duration: 0.9, easing: easeInOut, lock: true, force: true, onComplete: () => done?.() });
-  else if (reduce) { window.scrollTo(0, y); done?.(); }
+  else if (prefersStill) { window.scrollTo(0, y); done?.(); }
   else {
     // touch screens: our own glide, so it takes the same time everywhere (and we know when it ends)
     const from = scrollY, t0 = performance.now(), ms = 520;
@@ -59,18 +66,20 @@ addEventListener("scroll-go", (e) => {
 });
 // the home page may already be holding the scroll (see "scroll-lock" below)
 if (lenis && document.documentElement.classList.contains("is-locked")) lenis.stop();
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-  a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href") || "";
-    if (id.length < 2) return;
-    const el = document.querySelector<HTMLElement>(id);
-    if (!el) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(el);
-    else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-    el.focus({ preventScroll: true });
+function anchors() {
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      const id = a.getAttribute("href") || "";
+      if (id.length < 2) return;
+      const el = document.querySelector<HTMLElement>(id);
+      if (!el) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(el);
+      else el.scrollIntoView({ behavior: prefersStill ? "auto" : "smooth" });
+      el.focus({ preventScroll: true });
+    });
   });
-});
+}
 
 /* ---------- sequences ---------- */
 type Fly = { el: HTMLElement; word: boolean; x: number; y: number; r: number; a: number; b: number; w: number; h: number; vis: boolean | null };
@@ -78,7 +87,8 @@ type Seq = { el: HTMLElement; stage: HTMLElement | null; sw: number; sh: number;
 
 // the width without the scrollbar, so nothing is measured against space that is not there
 let vw = root.clientWidth, vh = window.innerHeight;
-const seqs: Seq[] = Array.from(document.querySelectorAll<HTMLElement>("[data-seq]")).map((el) => {
+let seqs: Seq[] = [];
+const readSeqs = (): Seq[] => Array.from(document.querySelectorAll<HTMLElement>("[data-seq]")).map((el) => {
   const ramps = (el.dataset.ramps || "").split(",").map((s) => {
     const p = s.trim().split(":");
     return p.length === 3 ? { name: p[0], a: parseFloat(p[1]), b: parseFloat(p[2]), last: "" } : null;
@@ -95,7 +105,7 @@ const seqs: Seq[] = Array.from(document.querySelectorAll<HTMLElement>("[data-seq
 });
 
 // Text that must span the screen exactly at its widest ([data-fit="<font-stretch at its widest>"]).
-const fits = Array.from(document.querySelectorAll<HTMLElement>("[data-fit]"));
+let fits: HTMLElement[] = [];
 function fitText() {
   const side = clamp(vw * 0.022, 16, 32); // same as --side in the styles
   fits.forEach((el) => {
@@ -131,6 +141,7 @@ function measure() {
    out of their own line. Everything is placed so it is whole on screen and never crosses the word. */
 const PAD = 12;
 const redraws: (() => void)[] = [];
+const tickers: ((t: number) => void)[] = []; // this page's own ticker callbacks
 function spot(it: Fly, q: Seq, drift: number) {
   const sw = q.sw, sh = q.sh, rot = it.r * 0.6;
   const sin = Math.abs(Math.sin((rot * Math.PI) / 180)), cos = Math.cos((rot * Math.PI) / 180);
@@ -190,13 +201,15 @@ function build(q: Seq) {
     tl.to(f, { v: 1, ease: "expo.inOut", duration: 0.08, onUpdate: draw }, 0.05);
     draw(); place();
     // idle turn, only while the cube is on screen and not yet straightened
-    gsap.ticker.add((t) => {
+    const idle = (t: number) => {
       const dt = last ? Math.min(64, t * 1000 - last) : 16; last = t * 1000;
       if (c.v > 0.001 || f.v > 0) return;
       ay += dt * 0.012; ax = -22 + Math.sin(t * 0.5) * 10;
       if (fine) { tx = lerp(tx, ((mx / vw) - 0.5) * 30, 0.06); ty = lerp(ty, -((my / vh) - 0.5) * 22, 0.06); }
       place();
-    });
+    };
+    tickers.push(idle);
+    gsap.ticker.add(idle);
   }
 
   // the name rises letter by letter, holds, then leaves upward
@@ -261,7 +274,7 @@ function updateSeq(s: Seq) {
    and it widens only as far as its space allows, so it can never run into its neighbour.
    data-widen: "self" (its own box is the limit), "parent" (its parent's width), "beside" (parent minus the element before it). */
 const WIDE = 8; // points of font width, the same everywhere
-const wideners = Array.from(document.querySelectorAll<HTMLElement>("[data-widen]"));
+let wideners: HTMLElement[] = [];
 function setupWiden() {
   if (!fine || reduce) return;
   const range = document.createRange();
@@ -359,6 +372,12 @@ if (fine && !reduce) {
   document.addEventListener("pointerup", () => cur!.classList.remove("is-down"));
   const save = () => { if (!seen) return; try { sessionStorage.setItem(POS_KEY, JSON.stringify([Math.round(mx), Math.round(my)])); } catch { /* ignore */ } };
   window.addEventListener("pagehide", save);
+  // the new page's body replaces the old one: the same cursor moves into it, forgetting what it was over
+  addEventListener("page:swap", () => {
+    document.body.appendChild(cur!);
+    cur!.classList.remove("is-link", "has-label", "is-down", "is-typing");
+    curTone = ""; cursorDirty = true;
+  });
 }
 
 function rampOn(el: HTMLElement): boolean {
@@ -393,50 +412,58 @@ function updateCursorTone() {
 }
 
 /* ---------- hover previews ---------- */
-const pv = document.querySelector<HTMLElement>(".preview");
+let pv: HTMLElement | null = null;
 let px = mx, py = my, pvOn = false, pvW = 0, pvH = 0;
-if (pv && fine) {
+function previews() {
+  pv = document.querySelector<HTMLElement>(".preview");
+  pvOn = false;
+  const box = pv;
+  if (!box || !fine) return;
   document.querySelectorAll<HTMLElement>("[data-preview]").forEach((rowEl) => {
     const key = rowEl.dataset.preview;
     rowEl.addEventListener("pointerenter", () => {
       if (!pvOn) { px = mx; py = my; }
       pvOn = true;
-      pv.classList.add("is-on");
-      Array.from(pv.children).forEach((c) => {
+      box.classList.add("is-on");
+      Array.from(box.children).forEach((c) => {
         const on = (c as HTMLElement).dataset.key === key;
         c.classList.toggle("is-on", on);
         if (on) { pvW = (c as HTMLElement).offsetWidth; pvH = (c as HTMLElement).offsetHeight; }
         if (c instanceof HTMLVideoElement) { if (on) c.play().catch(() => {}); else c.pause(); }
       });
     });
-    rowEl.addEventListener("pointerleave", () => { pvOn = false; pv.classList.remove("is-on"); });
+    rowEl.addEventListener("pointerleave", () => { pvOn = false; box.classList.remove("is-on"); });
   });
 }
 
 /* ---------- videos play only while visible ---------- */
-const vids = document.querySelectorAll<HTMLVideoElement>("video[data-autoplay]");
-if ("IntersectionObserver" in window) {
+function videos() {
+  const vids = document.querySelectorAll<HTMLVideoElement>("video[data-autoplay]");
+  if (!vids.length || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       const v = en.target as HTMLVideoElement;
-      if (en.isIntersecting && !reduce) v.play().catch(() => {});
+      if (en.isIntersecting && !prefersStill) v.play().catch(() => {});
       else v.pause();
     });
   }, { threshold: 0.05 });
   vids.forEach((v) => io.observe(v));
+  return () => io.disconnect();
 }
 
 /* ---------- reveal once in view ---------- */
-const reveals = document.querySelectorAll<HTMLElement>("[data-reveal]");
-if ("IntersectionObserver" in window && !reduce) {
+function revealOnce() {
+  const reveals = document.querySelectorAll<HTMLElement>("[data-reveal]");
+  if (!("IntersectionObserver" in window) || reduce) { reveals.forEach((el) => el.classList.add("is-in")); return; }
   const rv = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); rv.unobserve(en.target); } });
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   reveals.forEach((el) => rv.observe(el));
-} else reveals.forEach((el) => el.classList.add("is-in"));
+  return () => rv.disconnect();
+}
 
 /* ---------- header colour follows the section under it ---------- */
-const themed = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]")).filter((el) => el !== root);
+let themed: HTMLElement[] = [];
 let curTheme: string | null = null, curBg = "", curBare: boolean | null = null, themeDirty = true;
 function updateTheme() {
   const y = 32;
@@ -458,10 +485,10 @@ function updateTheme() {
 }
 
 /* ---------- mobile menu ---------- */
-const menuBtn = document.querySelector<HTMLButtonElement>(".top__menu");
-function setMenu(open: boolean) {
+let menuBtn: HTMLButtonElement | null = null;
+function setMenu(open: boolean, quiet = false) {
   if (!menuBtn) return;
-  if (menuBtn.getAttribute("aria-expanded") !== String(open)) dispatchEvent(new CustomEvent("sfx", { detail: { name: "menu", i: open ? 1 : 0 } }));
+  if (!quiet && menuBtn.getAttribute("aria-expanded") !== String(open)) dispatchEvent(new CustomEvent("sfx", { detail: { name: "menu", i: open ? 1 : 0 } }));
   menuBtn.setAttribute("aria-expanded", String(open));
   root.classList.toggle("menu-open", open);
   if (lenis) open ? lenis.stop() : lenis.start();
@@ -469,10 +496,14 @@ function setMenu(open: boolean) {
   open ? document.addEventListener("touchmove", holdPage, { passive: false }) : document.removeEventListener("touchmove", holdPage);
 }
 function holdPage(e: TouchEvent) { e.preventDefault(); }
-if (menuBtn) {
-  menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); } });
-  window.matchMedia("(min-width: 760px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+function menu(signal: AbortSignal) {
+  const btn = (menuBtn = document.querySelector<HTMLButtonElement>(".top__menu"));
+  if (!btn) return;
+  btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("menu-open")) { setMenu(false); btn.focus(); } }, { signal });
+  window.matchMedia("(min-width: 760px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); }, { signal });
+  // leaving the page from the open menu: it closes, without its sound (the page change has its own)
+  return () => { setMenu(false, true); menuBtn = null; };
 }
 
 /* ---------- the one clock ---------- */
@@ -519,9 +550,6 @@ function frame(time: number) {
 }
 
 let built = false;
-measure();
-if (!reduce) { seqs.forEach(build); built = true; }
-updateTheme();
 let resizeTimer = 0;
 window.addEventListener("resize", () => { window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(measure, 80); });
 window.addEventListener("load", measure);
@@ -538,8 +566,9 @@ gsap.ticker.lagSmoothing(0);
 gsap.ticker.add((t) => frame(t * 1000));
 
 /* ---------- contact form ---------- */
-const form = document.querySelector<HTMLFormElement>("form[data-endpoint]");
-if (form) {
+function contactForm() {
+  const form = document.querySelector<HTMLFormElement>("form[data-endpoint]");
+  if (!form) return;
   const status = form.querySelector<HTMLElement>("[data-status]");
   const say = (key: string) => { if (status) status.textContent = form.dataset[key] || ""; };
   form.addEventListener("submit", async (e) => {
@@ -556,6 +585,38 @@ if (form) {
     } catch { say("error"); }
   });
 }
+
+/* ---------- each page ---------- */
+function pageInit(signal: AbortSignal) {
+  seqs = readSeqs();
+  fits = Array.from(document.querySelectorAll<HTMLElement>("[data-fit]"));
+  wideners = Array.from(document.querySelectorAll<HTMLElement>("[data-widen]"));
+  themed = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]")).filter((el) => el !== root);
+  curTheme = null; curBg = ""; curBare = null; lastY = -1; v = 0; lastV = lastAv = "";
+  anchors();
+  previews();
+  const offVideos = videos(), offReveals = revealOnce(), offMenu = menu(signal);
+  contactForm();
+  built = false;
+  measure();
+  if (!reduce) { seqs.forEach(build); built = true; }
+  updateTheme();
+  return () => {
+    offVideos?.(); offReveals?.(); offMenu?.();
+    tickers.splice(0).forEach((f) => gsap.ticker.remove(f));
+    seqs.forEach((s) => s.tl?.kill());
+    seqs = []; fits = []; wideners = []; themed = []; redraws.length = 0; pv = null; pvOn = false; built = false;
+  };
+}
+onPage(pageInit, -10);
+
+// after the swap: the smooth scroll starts again from where the router put the new page (its classes on <html>
+// are kept through the swap by page.ts)
+addEventListener("page:swap", () => {
+  if (!lenis) return;
+  lenis.resize();
+  lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+});
 
 // Remember a language picked by hand, so the root page stops sending French and Dutch browsers away.
 document.addEventListener("click", (e) => {

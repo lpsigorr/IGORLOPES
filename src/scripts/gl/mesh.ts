@@ -4,6 +4,7 @@
    (the picture is soft anyway), only while on screen. Reduced motion: one still frame. No WebGL: the CSS
    gradient behind the canvas stays. Use: <canvas data-mesh></canvas> inside a positioned parent. */
 import { context, program, fullscreen, uniforms, fit, loop, hex, reduceMotion, FULLSCREEN_VS } from "./gl";
+import { pageSignal } from "../page";
 
 const FS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -158,7 +159,7 @@ export function mesh(canvas: HTMLCanvasElement) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   canvas.classList.add("is-live");
-  if (reduceMotion) { draw(performance.now() / 1000); addEventListener("resize", () => draw(performance.now() / 1000)); return; }
+  if (reduceMotion) { draw(performance.now() / 1000); addEventListener("resize", () => draw(performance.now() / 1000), { signal: pageSignal() }); return; }
   // behind the veil the picture is dim: half the frame rate is plenty
   let skip = false;
   loop(canvas, (t) => {

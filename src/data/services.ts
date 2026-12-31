@@ -19,7 +19,7 @@ export const services: Service[] = [
       { en: "Apps", fr: "Applications", nl: "Apps" },
       { en: "Forms, automatic emails, bookings", fr: "Formulaires, e-mails automatiques, réservations", nl: "Formulieren, automatische e-mails, boekingen" },
     ],
-    examples: ["number-one", "prolux"],
+    examples: ["number-one", "farco"],
   },
   {
     id: "design", topic: "design",

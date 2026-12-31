@@ -36,7 +36,7 @@ function shadesSvg() {
   return `<svg viewBox="0 0 18 5" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 
-export function buddy() {
+export function buddy(signal: AbortSignal) {
   if (document.querySelector(".buddy")) return;
   const see = document.documentElement.dataset.see || "See";
   const ask = document.documentElement.dataset.ask || "";
@@ -59,15 +59,20 @@ export function buddy() {
     <span class="buddy__z" aria-hidden="true">z</span>
     <span class="buddy__stars" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="buddy__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <div class="buddy__say" role="status" aria-live="polite"><p></p><a></a></div>`;
+    <div class="buddy__say" role="status" aria-live="polite"><p></p></div>`;
   document.body.appendChild(el);
   const canvas = el.querySelector("canvas")!;
   const eyes = el.querySelector<HTMLElement>(".buddy__eyes")!;
   const face = el.querySelector<HTMLElement>(".buddy__face")!;
   const say = el.querySelector<HTMLElement>(".buddy__say")!;
-  const sayText = say.querySelector("p")!, sayLink = say.querySelector("a")!;
+  const sayText = say.querySelector("p")!;
+  // its link is only made once a line has one (an empty link would read as a broken one to search engines)
+  let sayLink: HTMLAnchorElement | null = null;
   const jelly = new Jelly(canvas, { morph: 1, floor: 0, notch: 1, focal: 2.95, maxDpr: 2, still: reduceMotion, palette: LIME });
   if (!jelly.ok) { el.remove(); return; }
+  // it goes with the page (its jelly's loop and context are released by gl.ts); the next page makes a new one
+  // where this one was
+  const offs: (() => void)[] = [() => el.remove()];
   jelly.idleYaw = 0; jelly.vyaw = 0; jelly.yaw = 0.25; jelly.restPitch = -0.12; jelly.pitchSwing = 0.05; jelly.pitch = -0.12;
 
   const size = () => el.offsetWidth || 96;
@@ -104,11 +109,12 @@ export function buddy() {
     sayText.textContent = l.text;
     dispatchEvent(new CustomEvent("sfx", { detail: { name: "buddy" } }));
     if (l.href) {
+      if (!sayLink) sayLink = say.appendChild(document.createElement("a"));
       sayLink.hidden = false;
       sayLink.textContent = l.label || see;
       sayLink.href = l.href;
       if (l.ext) { sayLink.target = "_blank"; sayLink.rel = "noopener"; } else sayLink.removeAttribute("target");
-    } else sayLink.hidden = true;
+    } else if (sayLink) sayLink.hidden = true;
     el.classList.add("is-talking");
     // long enough to read it, then a little more (a phone: shorter, the screen is small and busy)
     const ms = phone() ? Math.max(3600, 2000 + l.text.length * 38) : Math.max(6500, 3800 + l.text.length * 55);
@@ -152,8 +158,9 @@ export function buddy() {
       });
     }, { rootMargin: "-38% 0px -38% 0px" });
     stops.forEach((s) => io.observe(s.el));
+    offs.push(() => io.disconnect());
   }
-  setInterval(() => {
+  const talker = setInterval(() => {
     const now = performance.now();
     if (!free(now)) return;
     // a phone: never on its own while the home story is being read (a tap still makes it talk), and elsewhere
@@ -167,6 +174,7 @@ export function buddy() {
     if (spoken >= tips.length + 3 && now - lastStart < 30000) return;
     if (speak(nextLine())) spoken++;
   }, 400);
+  offs.push(() => { clearInterval(talker); clearTimeout(hushTimer); });
 
   // shown unless something on the page asks it to wait (the home hero)
   const wait = document.querySelector("[data-buddy-wait]");
@@ -176,14 +184,17 @@ export function buddy() {
     if (on) { jelly.kick(1.35, 1.4); setMood("happy", 1200); if (readyAt === Infinity) readyAt = performance.now() + FIRST; }
     else hush();
   };
-  if (wait) new IntersectionObserver(([e]) => show(!e.isIntersecting || e.intersectionRatio < 0.35), { threshold: [0, 0.35, 0.6] }).observe(wait);
-  else requestAnimationFrame(() => show(true));
+  if (wait) {
+    const io = new IntersectionObserver(([e]) => show(!e.isIntersecting || e.intersectionRatio < 0.35), { threshold: [0, 0.35, 0.6] });
+    io.observe(wait);
+    offs.push(() => io.disconnect());
+  } else requestAnimationFrame(() => { if (!signal.aborted) show(true); });
 
   /* ---------- input ---------- */
   const wake = () => { lastInput = performance.now(); if (mood === "sleep") { setMood("happy", 900); jelly.kick(1.3, 1.2); } };
   // a mouse is followed; a finger only wakes it up when it touches the screen
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; wake(); }, { passive: true });
-  addEventListener("pointerdown", (e) => { mx = e.clientX; my = e.clientY; wake(); }, { passive: true });
+  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; wake(); }, { passive: true, signal });
+  addEventListener("pointerdown", (e) => { mx = e.clientX; my = e.clientY; wake(); }, { passive: true, signal });
   let lastScroll = scrollY;
   addEventListener("scroll", () => {
     const d = scrollY - lastScroll; lastScroll = scrollY;
@@ -191,11 +202,11 @@ export function buddy() {
     if (phone() && el.classList.contains("is-talking") && Math.abs(scrollY - talkY) > 90) hush();
     if (Math.abs(d) > 4) { jelly.wob.v += Math.min(3, Math.abs(d) * 0.04); vy -= Math.max(-300, Math.min(300, d * 3)); }
     wake();
-  }, { passive: true });
+  }, { passive: true, signal });
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
     if ((e.target as Element).closest?.("[data-buddy-wow]") && mood !== "sleep" && !el.classList.contains("is-talking")) setMood("wow", 1500);
-  });
+  }, { signal });
   el.querySelector(".buddy__hit")!.addEventListener("click", () => {
     jelly.kick(0.62, 1.6); vy -= 380;
     if (el.classList.contains("is-talking")) { hush(); return; }
@@ -231,5 +242,6 @@ export function buddy() {
     if (!moodUntil && mood !== "sleep" && now > talkingUntil && now - lastInput > 14000) setMood("sleep");
     if (now > saveAt) { saveAt = now + 500; try { sessionStorage.setItem(KEY, JSON.stringify({ x, y })); } catch {} }
   };
-  addEventListener("resize", () => { if (reduceMotion) { ({ x, y } = spot()); place(); } });
+  addEventListener("resize", () => { if (reduceMotion) { ({ x, y } = spot()); place(); } }, { signal });
+  return () => offs.forEach((f) => f());
 }

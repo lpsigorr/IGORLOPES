@@ -1,6 +1,9 @@
-/* Sound. Off until the visitor turns it on (the button in the bar, or in the menu on phones); the choice is
-   remembered. Everything is made live with Web Audio, no files: a calm garden in the background (a slow pentatonic
-   pad, wind in the leaves, water drops, a bird now and then) and a small sound for each thing you touch.
+/* Sound. On for every visit unless the visitor turns it off (the button in the bar, or in the menu on phones);
+   turning it off is remembered. Browsers only let a page make sound after the visitor's first click, tap or key,
+   so the music starts at that first touch (or at once, where the browser allows it), and the button shows it
+   waiting until then. It is set up once for the whole visit: pages change without a reload (page.ts), so the
+   music plays on from page to page.
+   The music is a file (below); the small sounds for each thing you touch are made live with Web Audio.
    Other scripts ask for a sound with: dispatchEvent(new CustomEvent("sfx", { detail: { name, i } })). */
 
 type Sfx = { name: string; i?: number };
@@ -110,7 +113,7 @@ function play({ name, i = 0 }: Sfx) {
     case "hover": tone(SCALE[8 + (i % 6)], { gain: 0.035, decay: 0.09, type: "triangle" }); break;
     case "click": marimba(SCALE[7 + (i % 5)]); break;
     case "card": noise(0.7, { f0: 3000, f1: 7000, q: 3, gain: 0.03 }); glass(SCALE[10 + (i % 4)], 0.03, 0.1); break;
-    case "cube": glass(SCALE[6 + i * 2], 0.07); break;
+    case "cube": glass(SCALE[Math.min(15, 5 + i * 2)], 0.07); noise(0.6, { f0: 500, f1: 2600, q: 1.3, gain: 0.022, attack: 0.12 }); break;
     case "burst": for (let k = 0; k < 9; k++) glass(SCALE[15 - k], 0.04, k * 0.045); noise(1.1, { f0: 5000, f1: 900, q: 0.8, gain: 0.05 }); break;
     case "page": noise(0.75, { f0: 300, f1: 3200, q: 0.9, gain: 0.06, attack: 0.25 }); break;
     case "menu": marimba(SCALE[i ? 7 : 9], 0.07); marimba(SCALE[i ? 9 : 7], 0.07, 0.08); break;
@@ -143,36 +146,39 @@ function stop() {
 }
 
 export function sound() {
-  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sound]"));
-  if (!btns.length) return;
-  const show = () => btns.forEach((b) => b.setAttribute("aria-pressed", String(on)));
+  const btns = () => Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sound]"));
+  const playing = () => on && !!ctx && ctx.state === "running";
+  // the buttons are part of each page, so they are found again after every page change
+  const show = () => btns().forEach((b) => { b.setAttribute("aria-pressed", String(on)); b.toggleAttribute("data-wait", on && !playing()); });
   const save = () => { try { localStorage.setItem(KEY, on ? "1" : "0"); } catch {} };
-  btns.forEach((b) => b.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    on = !on; show(); save();
+  addEventListener("page:start", show);
+  addEventListener("page:swap", show);
+  document.addEventListener("click", async (e) => {
+    if (!(e.target as Element).closest?.("[data-sound]")) return;
+    on = !on; save(); show();
     if (on) { await start(); play({ name: "on" }); } else stop();
-  }));
-  // it was on last time: it comes back at the first touch or key (browsers only allow sound after one)
-  let was = false;
-  try { was = localStorage.getItem(KEY) === "1"; } catch {}
-  if (was) {
-    on = true; show();
-    // straight away (browsers that remember the visitor allow it); if one refuses, at the very first touch or key
-    const EV = ["pointerdown", "keydown", "touchend"];
-    const wake = (e: Event) => {
-      if ((e.target as Element)?.closest?.("[data-sound]")) return;
-      EV.forEach((t) => removeEventListener(t, wake, true));
-      if (on) start();
-    };
+    show();
+  });
+  // on unless the visitor turned it off before: straight away where the browser allows it,
+  // otherwise at the very first touch or key anywhere on the site
+  try { on = localStorage.getItem(KEY) !== "0"; } catch { on = true; }
+  show();
+  const EV = ["pointerdown", "keydown", "touchend"];
+  const unwake = () => EV.forEach((t) => removeEventListener(t, wake, true));
+  const wake = (e: Event) => {
+    if ((e.target as Element)?.closest?.("[data-sound]")) return; // that click decides by itself
+    if (!on) { unwake(); return; }
+    start().then(() => { if (playing()) unwake(); show(); });
+  };
+  if (on) {
     EV.forEach((t) => addEventListener(t, wake, true));
-    start().then(() => { if (ctx?.state === "running") EV.forEach((t) => removeEventListener(t, wake, true)); });
+    start().then(() => { if (playing()) unwake(); show(); });
   }
   // quiet when the tab is not looked at
   document.addEventListener("visibilitychange", () => {
     if (!ctx || !on) return;
     document.hidden ? ctx.suspend() : ctx.resume();
   });
-
   addEventListener("sfx", (e) => play((e as CustomEvent<Sfx>).detail));
 
   // pointing at something you can use: a small soft note, its pitch set by where the thing sits in its group

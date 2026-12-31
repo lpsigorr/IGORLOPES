@@ -12,6 +12,7 @@
    WebGL points, motion on the CPU (about 70,000 points on a big screen, 26,000 on a phone). Reduced motion: no
    flight, the face fades in and the cloud is just fainter. */
 import { context, program, uniforms, fit, reduceMotion, finePointer } from "./gl";
+import { pageSignal } from "../page";
 
 const VS = `
 attribute vec2 a_pos;
@@ -54,11 +55,14 @@ export type Face = {
   get on(): boolean;
 };
 
-export function face(canvas: HTMLCanvasElement, src: string): Face {
+/** lift: how far above the bottom of the screen the bust stands (a phone keeps its words under it) */
+export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () => number } = {}): Face {
   const none: Face = { ok: false, burst() {}, appear() {}, setScatter() {}, get on() { return false; } };
   const gl = context(canvas);
   const prog = gl && program(gl, VS, FS);
   if (!gl || !prog) return none;
+  // ends with the page (the context itself is released by gl.ts)
+  const sig = pageSignal();
   gl.useProgram(prog);
   const u = uniforms(gl, prog, ["u_res", "u_dpr", "u_size", "u_mouse", "u_r", "u_alpha"]);
   gl.enable(gl.BLEND);
@@ -77,16 +81,17 @@ export function face(canvas: HTMLCanvasElement, src: string): Face {
     fit(canvas, 1, 2);
     const dpr = canvas.width / Math.max(1, canvas.clientWidth);
     W = canvas.clientWidth; H = canvas.clientHeight;
-    // the bust stands on the bottom edge, as big as the screen allows
-    if (W / H < 0.8) {
+    const lift = Math.max(0, Math.min(H * 0.5, opts.lift?.() ?? 0)), room = H - lift;
+    // the bust stands on the bottom edge (or just above the words), as big as the screen allows
+    if (W / room < 0.8) {
       // a tall screen: bigger, the shoulders running off the sides (they fade anyway)
       fw = W * 1.28; fh = fw / imgAr;
-      if (fh > H * 0.8) { fh = H * 0.8; fw = fh * imgAr; }
+      if (fh > room * 0.8) { fh = room * 0.8; fw = fh * imgAr; }
     } else {
-      fh = Math.min(H * 0.9, (W * 0.96) / imgAr);
+      fh = Math.min(room * 0.9, (W * 0.96) / imgAr);
       fw = fh * imgAr;
     }
-    ox = (W - fw) / 2; oy = H - fh;
+    ox = (W - fw) / 2; oy = room - fh;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.u_res, W, H);
     gl.uniform1f(u.u_dpr, dpr);
@@ -143,15 +148,15 @@ export function face(canvas: HTMLCanvasElement, src: string): Face {
     draw();
     // stop when invisible and settled
     if (alphaTo === 0 && alpha < 0.002) { running = false; last = 0; draw(); return; }
-    if (!document.hidden) requestAnimationFrame(tick); else { running = false; last = 0; }
+    if (!document.hidden && !sig?.aborted) requestAnimationFrame(tick); else { running = false; last = 0; }
   };
-  const run = () => { if (!running && n) { running = true; requestAnimationFrame(tick); } };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && state === "on") run(); });
+  const run = () => { if (!running && n && !sig?.aborted) { running = true; requestAnimationFrame(tick); } };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state === "on") run(); }, { signal: sig });
 
   // only a mouse pushes the dots and lights them; on a touch screen the face just sits there, nothing follows the finger
   if (finePointer) {
-    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; } }, { passive: true });
-    document.addEventListener("pointerleave", () => { mx = my = -9999; });
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; } }, { passive: true, signal: sig });
+    document.addEventListener("pointerleave", () => { mx = my = -9999; }, { signal: sig });
   }
 
   // read the photo and pick the points
@@ -159,6 +164,7 @@ export function face(canvas: HTMLCanvasElement, src: string): Face {
   img.decoding = "async";
   img.src = src;
   img.onload = () => {
+    if (sig?.aborted) return;
     const iw = img.naturalWidth, ih = img.naturalHeight;
     imgAr = iw / ih;
     const c2 = document.createElement("canvas");
@@ -216,7 +222,9 @@ export function face(canvas: HTMLCanvasElement, src: string): Face {
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
     layout();
-    new ResizeObserver(() => { layout(); if (state === "on") run(); }).observe(canvas);
+    const ro = new ResizeObserver(() => { layout(); if (state === "on") run(); });
+    ro.observe(canvas);
+    sig?.addEventListener("abort", () => ro.disconnect(), { once: true });
     canvas.classList.add("is-live");
     if (pending) { const p = pending; pending = null; p(); }
   };

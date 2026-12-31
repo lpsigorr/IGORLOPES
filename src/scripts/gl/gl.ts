@@ -1,7 +1,14 @@
 /* Small WebGL helpers shared by the shader background, the jelly and the particles.
    Everything here draws only while its canvas is on screen and the tab is visible,
-   caps the pixel density, and gives up quietly (returns null) where WebGL is missing. */
+   caps the pixel density, and gives up quietly (returns null) where WebGL is missing.
+   A context or a loop made while a page is on is released when that page goes (see page.ts), so moving
+   from page to page never piles up GPU contexts. */
+import { pageSignal } from "../page";
 
+/** A phone (narrower than 760px) keeps the site's motion but not what you would have to tap at or fight with:
+    no cube (the face forms by itself), no buddy over the content, and the scroll is never taken over
+    (mobile usability research: scroll hijacking hurts most on small screens). */
+export const phone = matchMedia("(max-width: 759px)").matches;
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -11,10 +18,14 @@ export function hex(c: string): [number, number, number] {
 }
 
 export function context(canvas: HTMLCanvasElement, opts: WebGLContextAttributes = {}): WebGLRenderingContext | null {
+  let gl: WebGLRenderingContext | null = null;
   try {
-    return (canvas.getContext("webgl", { antialias: false, premultipliedAlpha: true, alpha: true, powerPreference: "high-performance", ...opts })
+    gl = (canvas.getContext("webgl", { antialias: false, premultipliedAlpha: true, alpha: true, powerPreference: "high-performance", ...opts })
       || canvas.getContext("experimental-webgl", opts)) as WebGLRenderingContext | null;
   } catch { return null; }
+  const sig = pageSignal();
+  if (gl && sig) sig.addEventListener("abort", () => gl!.getExtension("WEBGL_lose_context")?.loseContext(), { once: true });
+  return gl;
 }
 
 export function program(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProgram | null {
@@ -71,6 +82,9 @@ export function loop(el: Element, frame: (t: number, dt: number) => void, margin
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; on ? start() : stop(); }, { rootMargin: margin });
   io.observe(el);
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  return { stop, start, get running() { return !!raf; } };
+  const vis = () => (document.hidden ? stop() : start());
+  document.addEventListener("visibilitychange", vis);
+  const kill = () => { on = false; stop(); io.disconnect(); document.removeEventListener("visibilitychange", vis); };
+  pageSignal()?.addEventListener("abort", kill, { once: true });
+  return { stop, start, kill, get running() { return !!raf; } };
 }

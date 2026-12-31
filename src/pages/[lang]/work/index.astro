@@ -35,7 +35,7 @@ const rows = [items.slice(0, half), items.slice(half)];
         const href = url(`/${lang}/work/${p.slug}/`);
         const cover = p.cover?.src;
         return (
-          <li class={`card card--${sizes[i] || "md"}`} data-card data-src={cover ? media(cover) : undefined} data-fx={p.coverX ?? 0.5} data-fy={p.coverY ?? 0} style={`--fx:${p.coverX ?? 0.5};--fy:${p.coverY ?? 0}`}>
+          <li class={`card card--${sizes[i] || "md"}`} data-card data-fx={p.coverX ?? 0.5} data-fy={p.coverY ?? 0} style={`--fx:${p.coverX ?? 0.5};--fy:${p.coverY ?? 0}`}>
             <a href={href} data-load data-load-img={cover ? media(cover) : undefined} data-load-name={p.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${p.name}`}>
               <span class="card__media">
                 {cover && <span class="card__blur" style={`background-image:url(${small(cover)})`}></span>}
@@ -50,6 +50,7 @@ const rows = [items.slice(0, half), items.slice(half)];
               <span class="card__glass">
                 <span class="card__name" style={`view-transition-name: name-${p.slug}`}>{p.name}</span>
                 <span class="card__what">{tx(p.where, lang)}</span>
+                {p.result && <span class="card__result">{tx(p.result, lang)}</span>}
                 <span class="card__meta"><span>{tx(p.roles, lang)}</span>{p.year && <span>{p.year}</span>}</span>
               </span>
             </a>
@@ -101,7 +102,9 @@ const rows = [items.slice(0, half), items.slice(half)];
   </section>
 
   <script>
+    // runs on every visit of the Work page (pages change without a reload, see scripts/page.ts)
+    import { onPage } from "../../../scripts/page";
     import { work } from "../../../scripts/work";
-    work();
+    onPage((signal) => { if (document.querySelector("section.ls#lab")) work(signal); });
   </script>
 </Base>

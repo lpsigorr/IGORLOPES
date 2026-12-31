@@ -1,6 +1,7 @@
 // The footer's small live things: the time in Brussels (where Igor works), and one of his sayings,
 // a different one on each visit.
-export function footerLive() {
+export function footerLive(signal: AbortSignal) {
+  let wait = 0, every = 0;
   const clock = document.querySelector<HTMLElement>(".foot__time");
   const out = clock?.querySelector("time");
   if (clock && out) {
@@ -13,10 +14,12 @@ export function footerLive() {
       out.dateTime = iso.format(now);
     };
     tick();
+    clock.classList.add("is-on");
     // on the minute, then every minute
-    setTimeout(() => { tick(); setInterval(tick, 60000); }, 60000 - (Date.now() % 60000) + 50);
+    wait = window.setTimeout(() => { if (signal.aborted) return; tick(); every = window.setInterval(tick, 60000); }, 60000 - (Date.now() % 60000) + 50);
   }
   deal();
+  return () => { clearTimeout(wait); clearInterval(every); };
 }
 
 // Igor's sayings, dealt like cards: each page view takes the next ones from a shuffled deck kept for the visit,

@@ -2,6 +2,7 @@
 import "../styles/base.css";
 import "../styles/site.css";
 import "../styles/play.css";
+import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { LANGS, SITE, url, type Lang } from "../config";
@@ -68,6 +69,9 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
   <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml">
   <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")}>
   <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin>
+  {/* pages change without a reload, so the music and the cursor carry on (the look of the change is the pixel
+      wave in scripts/fx/transition.ts; the router's own animation is off, see play.css) */}
+  <ClientRouter fallback="swap" />
   <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; } .page-head h1 { visibility: visible !important; } .row .row__name { opacity: 1 !important; transform: none !important; } .row { --drawn: 1 !important; }</style></noscript>
   <script is:inline>
     // Before the first paint: tell the styles whether things may move and whether there is a mouse,
@@ -75,6 +79,8 @@ const ogImage = new URL(url("/media/" + (image || "og/igor-lopes.jpg")), Astro.s
     (function () {
       var c = document.documentElement.classList;
       c.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "is-still" : "is-moving");
+      // a phone: no cube, no buddy, the scroll never taken over (see scripts/gl/gl.ts)
+      if (matchMedia("(max-width: 759px)").matches) c.add("is-phone");
       if (matchMedia("(hover: hover) and (pointer: fine)").matches) c.add("has-mouse");
       // arriving through the pixel wave: start covered, so the page never flashes before the wave clears
       try { if (sessionStorage.getItem("pw") && c.contains("is-moving")) c.add("pw-in"); } catch (e) {}

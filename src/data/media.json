@@ -136,6 +136,109 @@
    1280
   ]
  },
+ "farco/card-back.webp": {
+  "w": 2008,
+  "h": 1299,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/card-front.webp": {
+  "w": 2008,
+  "h": 1299,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/facebook-cover.webp": {
+  "w": 1640,
+  "h": 720,
+  "v": [
+   640,
+   1024
+  ]
+ },
+ "farco/mobile-home.webp": {
+  "w": 1170,
+  "h": 2532,
+  "v": [
+   640
+  ]
+ },
+ "farco/mobile-services.webp": {
+  "w": 1170,
+  "h": 2532,
+  "v": [
+   640
+  ]
+ },
+ "farco/site-contact.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-home-fr.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-home-nl.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-page.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-services.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-work-2.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "farco/site-work.webp": {
+  "w": 2000,
+  "h": 1250,
+  "v": [
+   640,
+   1024,
+   1600
+  ]
+ },
  "igor/studio.webp": {
   "w": 768,
   "h": 1024,
@@ -530,67 +633,6 @@
    1600
   ]
  },
- "prolux/mobile-services.webp": {
-  "w": 1170,
-  "h": 2532,
-  "v": [
-   640
-  ]
- },
- "prolux/site-contact.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
- "prolux/site-home-fr.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
- "prolux/site-home-nl.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
- "prolux/site-services.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
- "prolux/site-work-2.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
- "prolux/site-work.webp": {
-  "w": 2000,
-  "h": 1250,
-  "v": [
-   640,
-   1024,
-   1600
-  ]
- },
  "sparx/app-menu.webp": {
   "w": 971,
   "h": 448,
@@ -884,13 +926,6 @@
  "star/tokyo-vending.webp": {
   "w": 1200,
   "h": 1600,
-  "v": [
-   640
-  ]
- },
- "igor/portrait.webp": {
-  "w": 1122,
-  "h": 1175,
   "v": [
    640
   ]

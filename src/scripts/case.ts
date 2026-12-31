@@ -9,16 +9,16 @@ import { wave } from "./fx/wave";
 import { cards } from "./work";
 import { reduceMotion } from "./gl/gl";
 
-function cover() {
+function cover(signal: AbortSignal) {
   const fig = document.querySelector<HTMLElement>("[data-cover]");
   if (!fig) return;
-  const src = fig.dataset.src;
   const fx = fig.querySelector<HTMLCanvasElement>(".cs__fx");
-  const img = fig.querySelector<HTMLImageElement>("img.cs__media");
-  if (!src || !fx || !img || reduceMotion) { fig.classList.add("is-clear"); return; }
+  const img = fig.querySelector<HTMLImageElement>("img.cs__media"); // a video cover has no picture to clear
+  if (!fx || !img || reduceMotion) { fig.classList.add("is-clear"); return; }
   const go = () => {
+    if (signal.aborted) return;
     fx.style.opacity = "1";
-    wave(fx, src).play(0.5, 0.55).then(() => {
+    wave(fx, img).play(0.5, 0.55).then(() => {
       // sharp underneath at once, then the canvas (same sharp picture) fades away: no second flash
       fig.classList.add("is-snap", "is-clear");
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -137,10 +137,10 @@ function games() {
   });
 }
 
-export function caseStudy() {
-  cover();
+export function caseStudy(signal: AbortSignal) {
+  cover(signal);
   decks();
   games();
-  cards();
+  cards(signal);
   document.querySelectorAll(".card").forEach((c) => c.classList.add("is-in"));
 }

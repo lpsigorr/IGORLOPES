@@ -9,14 +9,16 @@
 import { wave } from "./fx/wave";
 import { reduceMotion, finePointer } from "./gl/gl";
 
-export function cards() {
+export function cards(signal: AbortSignal) {
   let shown = 0; // cards cleared by coming into view, to stagger the ones that arrive together
   document.querySelectorAll<HTMLElement>("[data-card]").forEach((card) => {
     const a = card.querySelector<HTMLElement>("a")!;
     const media = card.querySelector<HTMLElement>(".card__media")!;
     const fx = card.querySelector<HTMLCanvasElement>(".card__fx");
-    const src = card.dataset.src || "";
-    const w = fx && src && !reduceMotion ? wave(fx, src) : null;
+    const img = card.querySelector<HTMLImageElement>("img.card__img");
+    const w = fx && img && !reduceMotion ? wave(fx, img) : null;
+    // no wave (reduced motion): the picture is simply there, sharp
+    if (!w) { card.classList.add("is-clear"); }
     let busy = false;
     const enter = (x: number, y: number) => {
       if (card.classList.contains("is-clear") || busy) return;
@@ -42,12 +44,14 @@ export function cards() {
     a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { const [x, y] = local(e); enter(x, y); } });
     a.addEventListener("focus", () => enter(0.5, 0.5));
     // well on screen: it clears from the bottom up (cards arriving together go one after the other)
-    new IntersectionObserver(([en], io) => {
+    const seen = new IntersectionObserver(([en], io) => {
       if (!en.isIntersecting) return;
       io.disconnect();
       const wait = Math.min(shown++, 3) * 220;
-      setTimeout(() => { enter(0.5, 1); shown = Math.max(0, shown - 1); }, wait);
-    }, { threshold: 0.55 }).observe(card);
+      setTimeout(() => { if (signal.aborted) return; enter(0.5, 1); shown = Math.max(0, shown - 1); }, wait);
+    }, { threshold: 0.55 });
+    seen.observe(card);
+    signal.addEventListener("abort", () => seen.disconnect(), { once: true });
     if (!finePointer) return;
     if (reduceMotion) return;
     // tilt and shine
@@ -70,7 +74,7 @@ export function cards() {
   });
 }
 
-function marquee() {
+function marquee(signal: AbortSignal) {
   // two rows drift in opposite directions; scrolling pushes them, and a row can be dragged and thrown (mouse or
   // finger). They stop under the pointer, while a card in them has keyboard focus, and for good with the pause
   // button (moving content needs a way to stop it). Reduced motion: rows scroll by hand.
@@ -93,10 +97,10 @@ function marquee() {
   }));
   const measure = () => rows.forEach((r) => { r.w = (r.el.firstElementChild as HTMLElement).offsetWidth; });
   measure();
-  addEventListener("resize", measure);
-  addEventListener("load", measure);
+  addEventListener("resize", measure, { signal });
+  addEventListener("load", measure, { signal });
   let push = 0, lastY = scrollY, on = false, last = 0;
-  addEventListener("scroll", () => { push += (scrollY - lastY) * 0.9; lastY = scrollY; }, { passive: true });
+  addEventListener("scroll", () => { push += (scrollY - lastY) * 0.9; lastY = scrollY; }, { passive: true, signal });
   rows.forEach((r) => {
     r.el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") r.hover = true; });
     r.el.addEventListener("pointerleave", () => { r.hover = false; });
@@ -111,8 +115,8 @@ function marquee() {
       r.moved = Math.max(r.moved, Math.abs(e.clientX - r.sx));
       r.v = (e.clientX - r.lx) / Math.max(1, now - r.lt) * 1000; r.lx = e.clientX; r.lt = now;
       if (r.moved > 6) r.el.classList.add("is-dragging");
-    });
-    addEventListener("pointerup", () => { if (r.drag) { r.drag = false; setTimeout(() => r.el.classList.remove("is-dragging"), 0); } });
+    }, { signal });
+    addEventListener("pointerup", () => { if (r.drag) { r.drag = false; setTimeout(() => r.el.classList.remove("is-dragging"), 0); } }, { signal });
     // a drag is not a click
     r.el.addEventListener("click", (e) => { if (r.moved > 6) { e.preventDefault(); e.stopPropagation(); r.moved = 0; } }, true);
   });
@@ -130,12 +134,14 @@ function marquee() {
       if (r.w) { r.x = ((r.x % r.w) + r.w) % r.w - r.w; }
       r.el.style.transform = `translate3d(${r.x.toFixed(2)}px, 0, 0)`;
     });
-    if (on) requestAnimationFrame(tick); else last = 0;
+    if (on && !signal.aborted) requestAnimationFrame(tick); else last = 0;
   };
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(tick); }, { rootMargin: "100px" }).observe(box);
+  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(tick); }, { rootMargin: "100px" });
+  io.observe(box);
+  signal.addEventListener("abort", () => { on = false; io.disconnect(); }, { once: true });
 }
 
-export function reveals() {
+export function reveals(signal: AbortSignal) {
   const els = document.querySelectorAll<HTMLElement>(".card, .lm, .ls__head");
   if (reduceMotion || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
   const io = new IntersectionObserver((entries) => {
@@ -149,10 +155,11 @@ export function reveals() {
     });
   }, { rootMargin: "0px 0px -8% 0px" });
   els.forEach((e) => io.observe(e));
+  signal.addEventListener("abort", () => io.disconnect(), { once: true });
 }
 
-export function work() {
-  cards();
-  marquee();
-  reveals();
+export function work(signal: AbortSignal) {
+  cards(signal);
+  marquee(signal);
+  reveals(signal);
 }

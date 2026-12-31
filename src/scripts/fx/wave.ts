@@ -2,19 +2,23 @@
    runs out from where the pointer came in. Ahead of the wave nothing changes; at the wave's front the
    picture comes through in big mint-tinted pixels, which get smaller and smaller behind it, until the
    picture is sharp. Canvas 2D, drawn cell by cell from a few pre-pixelated copies of the picture; it only
-   runs while a wave is moving. Use: const w = wave(img, canvas, src); w.play(x, y) with x, y from 0 to 1. */
+   runs while a wave is moving. It draws the copy the page's own <img> picked for the screen (already in the
+   browser's memory, so nothing is downloaded twice), and nothing at all before that picture loads. It reads it
+   through its own Image: with srcset, the <img>'s reported size is scaled for the screen, not the file's real one,
+   and cropping by it would zoom in.
+   Use: const w = wave(canvas, img); w.play(x, y) with x, y from 0 to 1. */
 export type Wave = { play: (x: number, y: number) => Promise<void> };
 
 const BLOCKS = [44, 26, 15, 8, 4]; // pixel sizes, coarse to fine (css px)
 
-export function wave(canvas: HTMLCanvasElement, src: string): Wave {
+export function wave(canvas: HTMLCanvasElement, img: HTMLImageElement): Wave {
   const g = canvas.getContext("2d");
-  const img = new Image();
-  img.decoding = "async";
-  img.src = src;
-  let levels: HTMLCanvasElement[] = [], sharp: HTMLCanvasElement | null = null, W = 0, H = 0, dpr = 1, raf = 0;
+  let levels: HTMLCanvasElement[] = [], sharp: HTMLCanvasElement | null = null, W = 0, H = 0, dpr = 1, raf = 0, built = "";
+  let pic: HTMLImageElement | null = null; // the same file as the <img>, at its real size
 
   const build = () => {
+    const img = pic!;
+    built = img.src;
     dpr = Math.min(1.5, devicePixelRatio || 1);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -41,16 +45,24 @@ export function wave(canvas: HTMLCanvasElement, src: string): Wave {
     });
   };
 
-  const ready = () => new Promise<boolean>((res) => {
-    if (img.complete && img.naturalWidth) return res(true);
-    img.onload = () => res(true);
-    img.onerror = () => res(false);
+  // a lazy picture starts loading as it nears the screen: the wave waits for it
+  const loaded = (el: HTMLImageElement) => new Promise<boolean>((res) => {
+    if (el.complete && el.naturalWidth) return res(true);
+    el.addEventListener("load", () => res(true), { once: true });
+    el.addEventListener("error", () => res(false), { once: true });
   });
+  const ready = async () => {
+    if (!(img.complete && img.naturalWidth)) img.loading = "eager";
+    if (!(await loaded(img))) return false;
+    const url = img.currentSrc || img.src;
+    if (!pic || pic.src !== url) { pic = new Image(); pic.src = url; }
+    return loaded(pic);
+  };
 
   return {
     async play(ox, oy) {
       if (!g || !(await ready())) return;
-      if (!sharp || canvas.clientWidth !== W || canvas.clientHeight !== H) build();
+      if (!sharp || canvas.clientWidth !== W || canvas.clientHeight !== H || pic!.src !== built) build();
       cancelAnimationFrame(raf);
       const cell = 16, cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
       const px = ox * W, py = oy * H;
