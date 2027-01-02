@@ -107,7 +107,7 @@ html.has-cursor select, html.has-cursor input[type="checkbox"], html.has-cursor 
 .cur.is-link { --rs: 1.7; }
 .cur.is-down .cur__dot { transform: scale(.7); }
 .cur.is-link.is-down .cur__dot { transform: scale(1.9); }
-.cur__label { position: absolute; left: 18px; top: 14px; white-space: nowrap; font-size: .75rem; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .3s cubic-bezier(.2,.7,.2,1); }
+.cur__label { position: absolute; left: 18px; top: 14px; white-space: nowrap; font-size: .8rem; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .3s cubic-bezier(.2,.7,.2,1); }
 .cur.has-label .cur__label { opacity: 1; transform: none; }
 
 /* a line of display type, locked by the engine so hover can widen it without re-wrapping */

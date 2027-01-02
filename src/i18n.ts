@@ -195,18 +195,18 @@ const ui = {
   "f.topic.full": { en: "The whole project, from concept to launch", fr: "Tout le projet, du concept au lancement", nl: "Het hele project, van concept tot lancering" },
   "f.topic.unsure": { en: "Not sure yet", fr: "Je ne sais pas encore", nl: "Weet ik nog niet" },
   "f.message": { en: "Your project", fr: "Votre projet", nl: "Uw project" },
-  "f.send": { en: "Send", fr: "Envoyer", nl: "Versturen" },
+  "f.send": { en: "Send message", fr: "Envoyer le message", nl: "Bericht versturen" },
   "f.privacy": {
     en: "Your details are only used to answer you.",
     fr: "Vos informations servent uniquement à vous répondre.",
     nl: "Uw gegevens worden alleen gebruikt om u te antwoorden.",
   },
-  "status.sending": { en: "Sending...", fr: "Envoi en cours...", nl: "Bezig met verzenden..." },
-  "status.ok": { en: "Thank you. I'll get back to you soon.", fr: "Merci ! Je vous réponds très vite.", nl: "Bedankt. Ik antwoord u zo snel mogelijk." },
+  "status.sending": { en: "Sending your message…", fr: "Envoi de votre message…", nl: "Uw bericht wordt verzonden…" },
+  "status.ok": { en: "Message sent. I'll get back to you soon.", fr: "Message envoyé. Je vous réponds très vite.", nl: "Bericht verzonden. Ik antwoord u zo snel mogelijk." },
   "status.error": {
-    en: "The message did not go through. Please try again in a moment.",
-    fr: "Le message n'est pas parti. Réessayez dans un instant.",
-    nl: "Het bericht is niet verzonden. Probeer het zo meteen opnieuw.",
+    en: "The message did not go through. Try again in a moment, or write to {email}.",
+    fr: "Le message n'est pas parti. Réessayez dans un instant, ou écrivez à {email}.",
+    nl: "Het bericht is niet verzonden. Probeer het zo meteen opnieuw, of mail naar {email}.",
   },
   "status.notready": { en: "The form is not connected yet.", fr: "Le formulaire n'est pas encore connecté.", nl: "Het formulier is nog niet gekoppeld." },
 
@@ -216,7 +216,6 @@ const ui = {
   "notfound.back": { en: "Back home", fr: "Retour à l'accueil", nl: "Terug naar home" },
 
   // the one page: the work carousel, the services, About, Good to know and the games window (Jan 2027)
-  "work.hint": { en: "Drag, swipe or use the arrows. Click the middle one to open it.", fr: "Faites glisser ou utilisez les flèches. Cliquez sur celui du milieu pour l'ouvrir.", nl: "Sleep, swipe of gebruik de pijltjes. Klik op de middelste om hem te openen." },
   "work.keys": { en: "Left and right arrow keys move through the projects, Enter opens the one in the middle, Escape closes it.", fr: "Les flèches gauche et droite font défiler les projets, Entrée ouvre celui du milieu, Échap le referme.", nl: "Met de pijltjes links en rechts blader je door de projecten, Enter opent de middelste, Escape sluit hem." },
   "work.role": { en: "carousel", fr: "carrousel", nl: "carrousel" },
   "work.drag": { en: "Drag", fr: "Glissez", nl: "Sleep" },

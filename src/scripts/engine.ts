@@ -572,11 +572,15 @@ function contactForm() {
   const form = document.querySelector<HTMLFormElement>("form[data-endpoint]");
   if (!form) return;
   const status = form.querySelector<HTMLElement>("[data-status]");
+  const send = form.querySelector<HTMLButtonElement>("button[type=submit]");
   const say = (key: string) => { if (status) status.textContent = form.dataset[key] || ""; };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const endpoint = form.dataset.endpoint;
     if (!endpoint) { say("notready"); return; }
+    // one message per click: the button waits until the answer comes back
+    if (send?.disabled) return;
+    if (send) { send.disabled = true; send.setAttribute("aria-busy", "true"); }
     say("sending");
     try {
       const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
@@ -585,6 +589,7 @@ function contactForm() {
       say("ok");
       dispatchEvent(new CustomEvent("sfx", { detail: { name: "sent" } }));
     } catch { say("error"); }
+    finally { if (send) { send.disabled = false; send.removeAttribute("aria-busy"); } }
   });
 }
 
