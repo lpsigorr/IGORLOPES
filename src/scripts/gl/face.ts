@@ -51,6 +51,8 @@ export type Face = {
   ok: boolean;
   burst: (x: number, y: number) => void;
   appear: () => void;
+  /** fades the face away (the hero starting over: the cube comes back); burst or appear bring it back */
+  hide: () => void;
   setScatter: (k: number) => void;
   /** 0: the hero's place (the bust on the bottom edge, as big as the screen allows); 1: About's (smaller, right of
       the text column); it glides between the two */
@@ -66,7 +68,7 @@ export function aboutFrame(W: number, H: number, ar: number) {
 
 /** lift: how far above the bottom of the screen the bust stands (a phone keeps its words under it) */
 export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () => number } = {}): Face {
-  const none: Face = { ok: false, burst() {}, appear() {}, setScatter() {}, setPlace() {}, get on() { return false; } };
+  const none: Face = { ok: false, burst() {}, appear() {}, hide() {}, setScatter() {}, setPlace() {}, get on() { return false; } };
   const gl = context(canvas);
   const prog = gl && program(gl, VS, FS);
   if (!gl || !prog) return none;
@@ -268,6 +270,13 @@ export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () =
       if (!n) { pending = api.appear; return; }
       state = "on"; alphaTo = 1; alpha = 0; born = 0.2;
       for (let i = 0; i < n; i++) { pos[i * 2] = cx(i); pos[i * 2 + 1] = cy(i); vel[i * 2] = vel[i * 2 + 1] = 0; }
+      run();
+    },
+    hide() {
+      pending = null;
+      if (state === "off") return;
+      state = "off"; alphaTo = 0;
+      if (reduceMotion) alpha = 0;
       run();
     },
     setPlace(k) {
