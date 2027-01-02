@@ -192,8 +192,9 @@ html .top .top__menu {
 .hx.is-burst .hx__tap { opacity: 0; transform: scale(.3); transition-delay: 0s; }
 /* the name: hidden while the cube waits (it would cover "Lopes"); after the burst it shows behind the face (.world__name) */
 .hx.is-held .hx__giant, .hx.is-face .hx__giant { opacity: 0; transition: opacity .4s; }
-/* hidden from the very first paint until the script knows whether the hero is held (it used to flash) */
-.is-moving .hx:not(.is-free) .hx__giant { opacity: 0; }
+/* while the cube is there the name never shows, held or not (a reload at the top used to show it behind the cube):
+   it comes only with the burst, as .world__name behind the face. Without WebGL there is no cube, so it stays */
+.is-moving .hx:not(.no-gl) .hx__giant { opacity: 0; }
 .hx__copy { position: absolute; left: var(--side); bottom: calc(var(--side) + 5.5rem); z-index: 2; max-width: 26ch; pointer-events: none; }
 
 .hx__foot { position: absolute; left: var(--side); right: var(--side); bottom: var(--side); z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem; font-size: .875rem; line-height: 1.4; }

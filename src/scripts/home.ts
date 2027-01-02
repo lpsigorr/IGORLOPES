@@ -63,7 +63,7 @@ function hero(f: Face) {
   const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
   const lock = !reduceMotion && scrollY < 40 && !location.hash && nav !== "reload" && nav !== "back_forward";
   if (lock) { document.documentElement.classList.add("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: true })); hx.classList.add("is-held"); }
-  else hx.classList.add("is-free"); // the hero is not held: its name may show
+  else hx.classList.add("is-free"); // the hero is not held (the page scrolls), but the name still waits for the burst
 
   let step = 0, burst = false;
   const pop = (el: HTMLElement) => { el.classList.remove("is-pop"); void el.offsetWidth; el.classList.add("is-pop"); };
