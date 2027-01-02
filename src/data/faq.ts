@@ -1,4 +1,4 @@
-// "Good to know" on the About page: the questions people ask, answered with Igor's own facts (Dec 2026).
+// "Good to know" on the home page (a chat, components/Faq.astro): the questions people ask, answered with Igor's own facts (Dec 2026).
 // No prices: everything is discussed after a first contact. Questions are the visitor's voice (FR "vous",
 // NL "je" to Igor); answers are Igor's (FR "vous", NL "u" to the visitor). French puts a non-breaking space
 // before ? ! : ;
@@ -40,9 +40,9 @@ export const faq: { q: L; a: L }[] = [
   {
     q: { en: "How can we start a project?", fr: "Comment démarrer un projet ?", nl: "Hoe starten we een project?" },
     a: {
-      en: "Send a message through the contact page or by email. A few lines about your idea are enough. I reply within the week.",
-      fr: "Envoyez un message via la page contact ou par e-mail. Quelques lignes sur votre idée suffisent. Je réponds dans la semaine.",
-      nl: "Stuur een bericht via de contactpagina of per e-mail. Een paar regels over uw idee volstaan. Ik antwoord binnen de week.",
+      en: "Send a message with the form at the bottom of this page, or by email. A few lines about your idea are enough. I reply within the week.",
+      fr: "Envoyez un message avec le formulaire en bas de cette page, ou par e-mail. Quelques lignes sur votre idée suffisent. Je réponds dans la semaine.",
+      nl: "Stuur een bericht met het formulier onderaan deze pagina, of per e-mail. Een paar regels over uw idee volstaan. Ik antwoord binnen de week.",
     },
   },
   {

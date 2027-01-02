@@ -1,0 +1,18 @@
+---
+// A window over the page for the games (scripts/playbox.ts): anything with data-play="<address>" opens it, the
+// chess from Good to know and Dead Woods from the work. The game only loads when the window opens and stops when
+// it closes. It can also open in its own tab.
+import { type Lang } from "../config";
+import { t } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<dialog class="pbx" data-playbox aria-labelledby="pbx-title" data-desktop={t(lang, "game.desktop")}>
+  <div class="pbx__bar">
+    <p id="pbx-title" class="pbx__title" data-title></p>
+    <a class="pbx__tab" href="#" target="_blank" rel="noopener" data-tab>{t(lang, "game.tab")}</a>
+    <button class="pbx__close" type="button" data-close aria-label={t(lang, "work.close")}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="pbx__stage" data-stage></div>
+  <p class="pbx__note" data-note hidden></p>
+</dialog>

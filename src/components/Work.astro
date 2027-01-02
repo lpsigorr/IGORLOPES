@@ -1,0 +1,82 @@
+---
+// Work: the projects in a row that flexes through an invisible glass lens (scripts/reel.ts), the carousel Igor
+// picked from Binit Barui's site: React Bits' FlexCarousel, "liquid" preset, ported to plain WebGL2.
+// The row bends where it crosses the lens edge, with a thin rainbow on the bend; drag, swipe, a sideways trackpad or
+// the keys move it, and it moves on by itself until touched. Under the middle card: its name, what came out of it
+// and the count. Click the middle card: it grows, the others part, and its details open in the caption.
+// There are no project pages any more. Without WebGL2 it is a plain row of pictures; the list of buttons is always
+// there for screen readers.
+import { media, type Lang } from "../config";
+import { t, tx } from "../i18n";
+import { projects, type Project } from "../data/projects";
+import { reel, results, kinds } from "../data/work";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// where a project can be seen or played (its own links, a lab link, or its game)
+const ways = (p: Project) => {
+  const out: { label: string; href: string; play?: boolean }[] = [];
+  const game = p.blocks?.find((b) => b.type === "game") as { src: string } | undefined;
+  if (game) out.push({ label: t(lang, "work.play"), href: game.src, play: true });
+  p.links?.forEach((l) => out.push({ label: tx(l.label, lang), href: l.href }));
+  if (p.link && !p.links?.length) out.push({ label: t(lang, p.link.label === "watch" ? "work.watch" : "work.visit"), href: p.link.href });
+  return out;
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const items = reel.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean).map((p) => ({
+  slug: p.slug, name: p.name,
+  line: results[p.slug] ? tx(results[p.slug], lang) : tx(p.where, lang),
+  what: tx(p.where, lang),
+  roles: tx(p.roles, lang).split(/,\s*/).map(cap),
+  kind: t(lang, `work.kind.${kinds[p.slug] || "own"}` as any),
+  // who it was for (or where it was made), the place and the year, for the details
+  meta: [p.client ? tx(p.client, lang) : "", p.place ? tx(p.place, lang) : "", p.year || ""].filter(Boolean),
+  ways: ways(p),
+  big: media(`reel/${p.slug}.webp`), small: media(`reel/${p.slug}.800.webp`),
+}));
+const total = String(items.length).padStart(2, "0");
+const digits = Array.from({ length: 10 }, (_, i) => i);
+const arrow = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const first = items[0];
+---
+<section class="wk" id="work" tabindex="-1" data-theme="dark" data-reel aria-labelledby="work-title">
+  <header class="wk__head">
+    <h2 id="work-title" class="wk__h">{t(lang, "nav.work")}</h2>
+    <p class="wk__hint">{t(lang, "work.hint")}</p>
+  </header>
+
+  <div class="wk__stage" tabindex="0" role="region" aria-roledescription={t(lang, "work.role")} aria-label={t(lang, "nav.work")}
+    aria-describedby="wk-keys" data-cursor={t(lang, "work.drag")} data-open-label={t(lang, "work.open")} data-close-label={t(lang, "work.close")}>
+    <ol class="wk__list">
+      {items.map((it, i) => (
+        <li data-item data-i={i} data-slug={it.slug} data-big={it.big} data-small={it.small}>
+          <button type="button" data-pick={i}>
+            <img src={it.small} alt="" width="800" height="500" loading="lazy" decoding="async">
+            <span>{it.name}, {it.what}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+
+    <div class="wk__cap">
+      <p class="wk__title" aria-hidden="true"><span data-name>{first.name}</span><span class="wk__kind" data-kind>{first.kind}</span></p>
+      <p class="wk__line" data-line aria-hidden="true">{first.line}</p>
+      <div class="wk__more" data-detail hidden>
+        <p class="wk__meta" data-d-meta></p>
+        <ul class="wk__roles" data-d-roles aria-label={t(lang, "work.did")}></ul>
+        <div class="wk__act">
+          <p class="wk__ways" data-d-ways></p>
+          <button class="wk__close" type="button" data-close aria-label={t(lang, "work.close")}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <p class="wk__count" aria-hidden="true">
+        <span class="wk__digits">{[0, 1].map((k) => <span class="wk__digit"><span class="wk__reel" data-digit={k}>{digits.map((d) => <span>{d}</span>)}</span></span>)}</span>
+        <span class="wk__of">/ {total}</span>
+      </p>
+      <h3 class="sr-only" data-d-name tabindex="-1"></h3>
+    </div>
+  </div>
+  <p class="sr-only" id="wk-keys">{t(lang, "work.keys")}</p>
+  <p class="sr-only" aria-live="polite" data-live></p>
+  <script type="application/json" data-items set:html={JSON.stringify(items.map(({ big, small, ...rest }) => rest))}></script>
+  <template data-way><a class="pill" href="#"><span></span><i aria-hidden="true" set:html={arrow}></i></a></template>
+</section>

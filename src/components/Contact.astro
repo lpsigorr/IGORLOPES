@@ -1,0 +1,38 @@
+---
+// Contact, at the end of the home page: the form (sent through Formspree, SITE.formEndpoint, see scripts/engine.ts).
+// What it is about is picked with a row of buttons instead of a list; "Ask for a quote" under a service picks its
+// topic. The send button is liquid metal (scripts/fx/metal.ts, Paper Shaders' liquid metal with Igor's settings).
+import { SITE, type Lang } from "../config";
+import { t } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const topics = ["web", "design", "film", "objects", "full", "unsure"] as const;
+---
+<section class="ctx" id="contact" tabindex="-1" data-theme="dark" aria-labelledby="ctx-title">
+  <h2 id="ctx-title" class="ctx__h">{t(lang, "contact.title")}</h2>
+  <div class="ctx__aside">
+    <p class="ctx__lead">{t(lang, "contact.lead")}</p>
+    <p class="ctx__mail">{t(lang, "contact.or")}<br><a href={`mailto:${SITE.email}`} data-cursor={SITE.email}>{SITE.email}</a></p>
+  </div>
+  <form class="ctx__form glass" method="post" action={SITE.formEndpoint || undefined} data-endpoint={SITE.formEndpoint}
+    data-sending={t(lang, "status.sending")} data-ok={t(lang, "status.ok")} data-error={t(lang, "status.error")} data-notready={t(lang, "status.notready")}>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+    <fieldset class="ctx__topics">
+      <legend>{t(lang, "f.topic")}</legend>
+      <div>
+        {topics.map((k, i) => (
+          <label class="ctx__topic"><input type="radio" name="topic" value={t(lang, `f.topic.${k}` as any)} data-k={k} checked={k === "unsure"}><span>{t(lang, `f.topic.${k}` as any)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="ff"><label for="f-name">{t(lang, "f.name")}</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="ff"><label for="f-email">{t(lang, "f.email")}</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="ff ff--wide"><label for="f-company">{t(lang, "f.company")}</label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
+    <div class="ff ff--wide"><label for="f-message">{t(lang, "f.message")}</label><textarea id="f-message" name="message" rows="5" required></textarea></div>
+    <div class="ctx__end">
+      <button class="ctx__send" type="submit" data-metal><span class="ctx__metal" aria-hidden="true"></span><b>{t(lang, "f.send")}</b></button>
+      <p class="form__note">{t(lang, "f.privacy")}</p>
+    </div>
+    <p class="form__status" data-status role="status" aria-live="polite"></p>
+  </form>
+</section>

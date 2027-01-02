@@ -28,7 +28,7 @@ const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
     <p class="nf__line" id="lost-line">This page doesn't exist, or it has moved.</p>
     <p class="nf__ways">
       <a class="nf__pill" id="lost-home" href={url("/en/")}><span>Back home</span><i set:html={arrow}></i></a>
-      <a class="nf__pill nf__pill--glass" id="lost-work" href={url("/en/work/")}><span>See my work</span><i set:html={arrow}></i></a>
+      <a class="nf__pill nf__pill--glass" id="lost-work" href={url("/en/") + "#work"}><span>See my work</span><i set:html={arrow}></i></a>
     </p>
     <p class="nf__say" id="lost-say">Failure is a lesson.</p>
   </main>
@@ -49,7 +49,7 @@ const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
     $("lost-work").querySelector("span").textContent = w[3];
     document.title = w[4] + " | Igor Lopes";
     $("lost-home").href = $("lost-mark").href = base + lang + "/";
-    $("lost-work").href = base + lang + "/work/";
+    $("lost-work").href = base + (lang === "en" ? "" : lang + "/") + "#work";
   </script>
   <style>
     .nf { margin: 0; min-height: 100vh; min-height: 100svh; color: #F6F4F1; font-family: "DM Sans", system-ui, sans-serif; font-weight: 300;

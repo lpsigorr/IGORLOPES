@@ -1,0 +1,40 @@
+---
+// Services: one glass object for each thing Igor offers (scripts/services.ts). The section holds still while you
+// scroll through it; each service in turn takes the stage: the object melts and becomes its sign (a code window, a
+// brush, a play button, a microchip, a plane), the name, the line and what it covers change with it. The names under
+// it jump to a service. Each one asks for a quote through the form below, with its topic picked.
+// Phones and reduced motion: the services one under the other, no object.
+import { type Lang } from "../config";
+import { services } from "../data/services";
+import { t, tx } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const arrow = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+---
+<section class="sv" id="services" tabindex="-1" data-theme="dark" data-services style={`--n:${services.length}`} aria-labelledby="sv-title">
+  <div class="sv__pin">
+    <header class="sv__head">
+      <h2 id="sv-title" class="sv__h">{t(lang, "services.title")}</h2>
+      <p class="sv__lead">{t(lang, "services.lead")}</p>
+    </header>
+    <div class="sv__stage" aria-hidden="true" data-cursor={t(lang, "work.drag")}>
+      <canvas class="sv__gl"></canvas>
+      <span class="sv__halo"></span>
+    </div>
+    <ol class="sv__list">
+      {services.map((s, i) => (
+        <li class:list={["sv__item", { "is-on": i === 0 }]} data-i={i} data-shape={s.shape}>
+          <h3 class="sv__name">{tx(s.title, lang)}</h3>
+          <p class="sv__text">{tx(s.text, lang)}</p>
+          <ul class="sv__items">{s.items.map((it) => <li>{tx(it, lang)}</li>)}</ul>
+          <a class="sv__ask pill" href="#contact" data-topic={s.topic}><span>{t(lang, "services.ask")}</span><i aria-hidden="true" set:html={arrow}></i></a>
+        </li>
+      ))}
+    </ol>
+    <nav class="sv__tabs" aria-label={t(lang, "services.title")}>
+      {services.map((s, i) => (
+        <button type="button" class:list={["sv__tab", { "is-on": i === 0 }]} data-go={i}><span>{tx(s.title, lang)}</span><i aria-hidden="true"></i></button>
+      ))}
+    </nav>
+  </div>
+</section>

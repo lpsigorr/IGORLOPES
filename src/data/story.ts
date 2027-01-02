@@ -68,42 +68,6 @@ export const story: Line[] = [
       } },
     ],
   },
-  {
-    text: {
-      en: "I put sensors on a punching bag. Now it [counts every punch].",
-      fr: "J'ai mis des capteurs sur un sac de frappe. Maintenant, il [compte chaque coup].",
-      nl: "Ik heb sensoren op een bokszak gezet. Nu [telt hij elke stoot].",
-    },
-    asides: [
-      { mood: "sad", text: {
-        en: "He once bought a coffee he hates, just because it matched his red jacket. Colour runs his life.",
-        fr: "Un jour, il a acheté un café qu'il déteste, juste parce qu'il était assorti à sa veste rouge. La couleur dirige sa vie.",
-        nl: "Hij kocht ooit een koffie die hij vreselijk vindt, gewoon omdat die bij zijn rode jas paste. Kleur bepaalt zijn leven.",
-      } },
-    ],
-  },
-  {
-    text: {
-      en: "My sketchbook became [a full collection] in four months.",
-      fr: "Mon carnet de croquis est devenu une [collection complète] en quatre mois.",
-      nl: "Mijn schetsboek werd in vier maanden een [volledige collectie].",
-    },
-    asides: [
-      { mood: "think", text: {
-        en: "He thinks being alone is a good way to understand yourself. Don't worry, he still answers his emails.",
-        fr: "Pour lui, être seul est une bonne façon de se comprendre. Rassurez-vous, il répond quand même à ses e-mails.",
-        nl: "Volgens hem is alleen zijn een goede manier om jezelf te leren kennen. Geen zorgen, hij beantwoordt nog steeds zijn mails.",
-      } },
-    ],
-  },
-  {
-    text: {
-      en: "I built a website for a new roofing company. Then the phone [started ringing].",
-      fr: "J'ai créé le site d'une nouvelle entreprise de toiture. Puis le téléphone [s'est mis à sonner].",
-      nl: "Ik heb de website van een nieuw dakwerkbedrijf gebouwd. Toen [ging de telefoon].",
-    },
-    asides: [],
-  },
 ];
 
 // what the buddy says at the end, next to the button to the work

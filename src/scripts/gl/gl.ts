@@ -80,7 +80,7 @@ export function loop(el: Element, frame: (t: number, dt: number) => void, margin
   };
   const start = () => { if (!raf && on && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; on ? start() : stop(); }, { rootMargin: margin });
+  const io = new IntersectionObserver((en) => { const e = en[en.length - 1]; on = e.isIntersecting; on ? start() : stop(); }, { rootMargin: margin });
   io.observe(el);
   const vis = () => (document.hidden ? stop() : start());
   document.addEventListener("visibilitychange", vis);

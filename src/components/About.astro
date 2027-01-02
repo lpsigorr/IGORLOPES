@@ -1,0 +1,65 @@
+---
+// About, on the home page. On a computer the text scrolls as on any page while Igor's face in points
+// (the one the hero's cube bursts into, scripts/gl/face.ts) stays on screen on the right, and each fact, as its text
+// passes the middle of the screen, comes out around the face in the site's own capsules (scripts/about.ts): Brussels
+// pinned by his head, his four languages as speech bubbles from his mouth, his disciplines circling him, his tools
+// drifting around him, then the last line and the way to the form. A click on the face scatters it; it pulls back.
+// The text is all here in HTML (read by search engines and screen readers); the floating words are copies.
+// Narrow windows, phones and reduced motion: his photo, then the facts as cards, each with the same words in the
+// site's capsules (still, in a row).
+import { media, type Lang } from "../config";
+import { t, type UIKey } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const TOOLS = "HTML, CSS, JavaScript, React, Vite, Astro, Node.js, Supabase, Gmail API, Claude API, Figma, Photoshop, Canva, After Effects, Premiere Pro, CapCut, ESP32, Arduino, 3D printing";
+// each word starts with a capital, as everywhere else on the site
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+const list = (s: string) => s.replace(/\.$/, "").split(/,\s*/).map(cap);
+// each fact is one step of the scroll; `float` says how its words come out around the face
+const facts: { k: UIKey; v: string; float: string; words: string[] }[] = [
+  { k: "about.k.based", v: t(lang, "about.v.based"), float: "pin", words: [t(lang, "about.v.based")] },
+  { k: "about.k.languages", v: t(lang, "about.v.languages"), float: "talk", words: list(t(lang, "about.v.languages")) },
+  { k: "about.k.disciplines", v: t(lang, "about.v.disciplines"), float: "ring", words: list(t(lang, "about.v.disciplines")) },
+  { k: "about.k.tools", v: TOOLS, float: "swarm", words: list(TOOLS) },
+];
+// the greeting in each of his languages, in the same order as about.v.languages (Portuguese, French, Dutch, English)
+const hello = ["Olá", "Bonjour", "Hallo", "Hello"];
+const arrow = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+---
+<section class="ab1" id="about" tabindex="-1" data-theme="dark" data-about style={`--n:${facts.length + 2}`} aria-labelledby="ab1-title">
+  <div class="ab1__pin">
+    <div class="ab1__stage" aria-hidden="true">
+      <button class="ab1__hit" type="button" tabindex="-1" aria-label={t(lang, "about.poke")} data-cursor={t(lang, "about.click")}></button>
+      <div class="ab1__float">
+        {facts.map((f, i) => f.words.map((w, j) => (
+          <span class={`ab1__w ab1__w--${f.float}`} data-step={i + 1} data-j={j} data-n={f.words.length}>
+            {f.float === "talk" ? <><b>{hello[j] ?? w}</b><small>{w}</small></> : w}
+          </span>
+        )))}
+      </div>
+    </div>
+  </div>
+  <div class="ab1__text">
+      <h2 id="ab1-title" class="ab1__h">{t(lang, "about.title")}</h2>
+      <p class="ab1__lead">{t(lang, "about.short1")}</p>
+      <p class="ab1__hint" aria-hidden="true">{t(lang, "about.hint")}</p>
+      <img class="ab1__me" src={media("igor/face-color.webp")} alt="Igor Lopes Oliveira" width="800" height="796" loading="lazy" decoding="async">
+      <ol class="ab1__facts">
+        {facts.map((f, i) => (
+          <li class="ab1__fact" data-step={i + 1}>
+            <h3>{t(lang, f.k)}</h3>
+            <p class="ab1__say">{f.v}</p>
+            <p class="ab1__row" aria-hidden="true">
+              {f.words.map((w, j) => (
+                <span class={`ab1__c ab1__c--${f.float}`}>{f.float === "talk" ? <><b>{hello[j] ?? w}</b>{w}</> : w}</span>
+              ))}
+            </p>
+          </li>
+        ))}
+        <li class="ab1__fact ab1__fact--end" data-step={facts.length + 1}>
+          <p>{t(lang, "about.short2")}</p>
+          <a class="pill" href="#contact"><span>{t(lang, "cta.button")}</span><i aria-hidden="true" set:html={arrow}></i></a>
+        </li>
+      </ol>
+  </div>
+</section>

@@ -1,10 +1,9 @@
-// sitemap.xml: every page in every language, with its translations linked, so Google finds them all.
+// sitemap.xml: the site is one page, in three languages, each with its translations linked.
 import type { APIRoute } from "astro";
 import { LANGS, url } from "../config";
-import { pages } from "../data/projects";
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = ["/", "/work/", "/services/", "/about/", "/contact/", ...pages.map((p) => `/work/${p.slug}/`)];
+  const paths = ["/"];
   const abs = (lang: string, path: string) => new URL(url(`/${lang}${path}`), site).href;
   const body = paths.flatMap((path) => LANGS.map((lang) => `  <url>
     <loc>${abs(lang, path)}</loc>

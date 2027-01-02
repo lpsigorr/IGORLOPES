@@ -26,7 +26,7 @@ const SHADES = [
   "000111000000011100",
 ];
 type Mood = "" | "happy" | "wow" | "cool" | "think" | "laugh" | "sad" | "dizzy" | "sleep";
-type Line = { text: string; href?: string; label?: string; ext?: boolean; mood?: Mood };
+type Line = { text: string; href?: string; label?: string; ext?: boolean; mood?: Mood; work?: string };
 const MOODS: Mood[] = ["happy", "wow", "cool", "think", "laugh", "sad", "dizzy", "sleep"];
 const GAP = 10000, BREATH = 3500, FIRST = 3500;
 
@@ -113,6 +113,8 @@ export function buddy(signal: AbortSignal) {
       sayLink.hidden = false;
       sayLink.textContent = l.label || see;
       sayLink.href = l.href;
+      // a project: it opens in the work carousel (scripts/reel.ts)
+      if (l.work) sayLink.dataset.openWork = l.work; else delete sayLink.dataset.openWork;
       if (l.ext) { sayLink.target = "_blank"; sayLink.rel = "noopener"; } else sayLink.removeAttribute("target");
     } else if (sayLink) sayLink.hidden = true;
     el.classList.add("is-talking");
@@ -185,7 +187,7 @@ export function buddy(signal: AbortSignal) {
     else hush();
   };
   if (wait) {
-    const io = new IntersectionObserver(([e]) => show(!e.isIntersecting || e.intersectionRatio < 0.35), { threshold: [0, 0.35, 0.6] });
+    const io = new IntersectionObserver((en) => { const e = en[en.length - 1]; show(!e.isIntersecting || e.intersectionRatio < 0.35); }, { threshold: [0, 0.35, 0.6] });
     io.observe(wait);
     offs.push(() => io.disconnect());
   } else requestAnimationFrame(() => { if (!signal.aborted) show(true); });

@@ -2,11 +2,13 @@
 // Each service links to the contact form with its topic picked (?topic=<id>), and to examples from projects.ts.
 import type { L } from "../i18n";
 
-export type Service = { id: string; topic: string; title: L; text: L; items: L[]; examples: string[] };
+// shape: the glass object it turns into on the home page (scripts/gl/jelly.ts: 6 code window, 3 brush, 7 play button,
+// 8 microchip, 5 plane)
+export type Service = { id: string; topic: string; shape: number; title: L; text: L; items: L[]; examples: string[] };
 
 export const services: Service[] = [
   {
-    id: "dev", topic: "web",
+    id: "dev", shape: 6, topic: "web",
     title: { en: "Development", fr: "Développement", nl: "Ontwikkeling" },
     text: {
       en: "Websites and apps that work on every screen, built and put online.",
@@ -22,7 +24,7 @@ export const services: Service[] = [
     examples: ["number-one", "farco"],
   },
   {
-    id: "design", topic: "design",
+    id: "design", shape: 3, topic: "design",
     title: { en: "Design", fr: "Design", nl: "Design" },
     text: {
       en: "A look people remember, from the logo to the poster on the wall.",
@@ -38,23 +40,23 @@ export const services: Service[] = [
     examples: ["star"],
   },
   {
-    id: "video", topic: "film",
+    id: "video", shape: 7, topic: "film",
     title: { en: "Video", fr: "Vidéo", nl: "Video" },
     text: {
-      en: "Editing and motion that keep people watching.",
-      fr: "Du montage et du motion design qui captent l'attention.",
-      nl: "Montage en motion design die de aandacht vasthouden.",
+      en: "Brand films, collages and edits that keep people watching.",
+      fr: "Des films de marque, des collages et du montage qui captent l'attention.",
+      nl: "Merkfilms, collages en montage die de aandacht vasthouden.",
     },
     items: [
-      { en: "Video editing", fr: "Montage vidéo", nl: "Videomontage" },
-      { en: "Motion design", fr: "Motion design", nl: "Motion design" },
+      { en: "Collage", fr: "Collage", nl: "Collage" },
       { en: "Brand films", fr: "Films de marque", nl: "Merkfilms" },
+      { en: "Video editing", fr: "Montage vidéo", nl: "Videomontage" },
       { en: "Photo and video shoots", fr: "Shootings photo et vidéo", nl: "Foto- en videoshoots" },
     ],
     examples: ["star"],
   },
   {
-    id: "physical", topic: "objects",
+    id: "physical", shape: 8, topic: "objects",
     title: { en: "Physical installations", fr: "Installations physiques", nl: "Fysieke installaties" },
     text: {
       en: "Things you can touch: interactive installations, prototypes and the electronics inside them.",
@@ -70,7 +72,7 @@ export const services: Service[] = [
     examples: ["sparx", "ehb-arcade", "world-without-bees"],
   },
   {
-    id: "full", topic: "full",
+    id: "full", shape: 5, topic: "full",
     title: { en: "From concept to launch", fr: "Du concept au lancement", nl: "Van concept tot lancering" },
     text: {
       en: "The whole project in one pair of hands, so nothing gets lost between the idea and the result.",

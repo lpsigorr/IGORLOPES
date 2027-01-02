@@ -1,13 +1,13 @@
 ---
 // The bar: four capsules. The mark (the fold mark and the name, on mint), the menu (dark glass, a pale pill slides under
-// the link you point at and rests on the current page), the languages, and the call to send a brief.
+// the link you point at and rests on the section you are in), the languages, and the call to send a brief.
+// The site is one page: every link goes to its section on the home page (scripts/home.ts glides there).
 // On phones the bar sits at the bottom of the screen, under the thumb: the mark, the call to start a project and the menu
 // button; the menu opens full screen as a stack of glass rows (the current page in mint), the languages and the email under them.
 import { LANGS, SITE, media, url, type Lang } from "../config";
 import { t, LANG_NAMES } from "../i18n";
 interface Props { lang: Lang; path: string }
 const { lang, path } = Astro.props;
-const here = (p: string) => path.startsWith(p) ? "page" : undefined;
 ---
 <header class="top" data-music={media("sound/forest.mp3")}>
   <a class="top__mark" href={url(`/${lang}/`)} aria-label={t(lang, "nav.home")}>
@@ -16,10 +16,10 @@ const here = (p: string) => path.startsWith(p) ? "page" : undefined;
   </a>
   <nav class="top__nav" id="nav" aria-label="Main">
     <span class="top__blob" aria-hidden="true"></span>
-    <a href={url(`/${lang}/work/`)} aria-current={here("/work/")}>{t(lang, "nav.work")}</a>
-    <a href={url(`/${lang}/services/`)} aria-current={here("/services/")}>{t(lang, "nav.services")}</a>
-    <a href={url(`/${lang}/about/`)} aria-current={here("/about/")}>{t(lang, "nav.about")}</a>
-    <a href={url(`/${lang}/contact/`)} aria-current={here("/contact/")}>{t(lang, "nav.contact")}</a>
+    <a href="#work">{t(lang, "nav.work")}</a>
+    <a href="#services">{t(lang, "nav.services")}</a>
+    <a href="#about">{t(lang, "nav.about")}</a>
+    <a href="#contact">{t(lang, "nav.contact")}</a>
     <div class="top__navlang" role="group" aria-label={t(lang, "nav.lang")}>
       {LANGS.map((l) => (
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>
@@ -35,12 +35,10 @@ const here = (p: string) => path.startsWith(p) ? "page" : undefined;
         <a href={url(`/${l}${path}`)} data-lang-pick={l} hreflang={l} lang={l} aria-current={l === lang ? "true" : "false"}>{LANG_NAMES[l]}</a>
       ))}
     </div>
-    {!path.startsWith("/contact/") && (
-      <a class="top__cta" href={url(`/${lang}/contact/`)}>
-        <span>{t(lang, "cta.button")}</span>
-        <i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
-      </a>
-    )}
+    <a class="top__cta" href="#contact">
+      <span>{t(lang, "cta.button")}</span>
+      <i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    </a>
     <button class="top__menu" type="button" aria-expanded="false" aria-controls="nav"><span>{t(lang, "nav.menu")}</span><i aria-hidden="true"></i></button>
   </div>
 </header>

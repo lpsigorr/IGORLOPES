@@ -1,0 +1,44 @@
+---
+// Good to know, as a chat (scripts/faq.ts): the questions people ask are buttons; press one and it goes up into the
+// conversation as your message, Igor types, and his answer comes in. The first one plays by itself when the chat
+// comes on screen. One more question offers a game of chess against the computer, only if you feel like it (it has
+// a beginner level and a hint button): its answer leads to the chess just below (components/Chess.astro).
+// Without script, the same questions and answers are a plain list (and they are always in the HTML).
+import { media, type Lang } from "../config";
+import { faq } from "../data/faq";
+import { t, tx } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const qa = faq.map((f) => ({ q: tx(f.q, lang), a: tx(f.a, lang) }));
+const chess = { q: t(lang, "faq.chess.q"), a: t(lang, "like.2.r") + " " + t(lang, "faq.chess.a") };
+---
+<section class="fq" id="faq" tabindex="-1" data-theme="dark" data-faq aria-labelledby="fq-title">
+  <h2 id="fq-title" class="fq__h">{t(lang, "faq.title")}</h2>
+  <header class="fq__head">
+    <p class="fq__lead">{t(lang, "faq.lead")}</p>
+  </header>
+
+  <div class="fq__chat" hidden>
+    <div class="fq__top">
+      <img class="fq__face" src={media("igor/face-photo.webp")} alt="" width="40" height="40" loading="lazy" decoding="async">
+      <p><b>Igor</b><span data-state>{t(lang, "faq.online")}</span></p>
+      <span class="fq__count" aria-hidden="true"><b data-asked>0</b>/{qa.length + 1}</span>
+    </div>
+    <ol class="fq__thread" data-thread aria-live="polite" aria-relevant="additions"></ol>
+    <div class="fq__asks" role="group" aria-label={t(lang, "faq.pick")}>
+      {qa.map((x, i) => <button class="fq__ask" type="button" data-q={i}>{x.q}</button>)}
+      <button class="fq__ask fq__ask--chess" type="button" data-q="chess">{chess.q}</button>
+    </div>
+  </div>
+
+  <div class="fq__list">
+    {qa.map((x, i) => (
+      <details class="faq__item" name="faq" open={i === 0}>
+        <summary><span class="faq__q">{x.q}</span><i class="faq__mark" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>{x.a}</p></div>
+      </details>
+    ))}
+  </div>
+
+  <script type="application/json" data-qa set:html={JSON.stringify({ qa, chess, typing: t(lang, "faq.typing"), online: t(lang, "faq.online"), done: t(lang, "faq.done"), play: t(lang, "faq.chess.play"), contact: t(lang, "cta.button") })}></script>
+</section>

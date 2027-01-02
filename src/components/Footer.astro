@@ -1,21 +1,26 @@
 ---
-// The footer, the same on every page: the call to send a brief, then a full map of the site.
-// Every project is one click away from any page (good for visitors and for search engines),
-// and each discipline leads to the project that shows it best.
-import { SITE, url, type Lang } from "../config";
+// The footer: the call to send a brief, then a full map of the site. The site is one page: the work opens in the
+// carousel, the rest of the projects where they live online, and each discipline leads to the project that shows it.
+import { SITE, type Lang } from "../config";
 import { t, tx } from "../i18n";
-import { cases, lab, projects } from "../data/projects";
+import { projects } from "../data/projects";
+import { reel } from "../data/work";
+// the Lab column: the projects that are not in the carousel, each where it lives online
+const lab = projects.filter((p) => !p.hidden && !reel.includes(p.slug));
 import { sayings, footerSayings } from "../data/sayings";
 interface Props { lang: Lang; cta?: boolean } // cta: the big "Send a brief" line (not on the contact page itself)
 const { lang, cta = true } = Astro.props;
 const year = new Date().getFullYear();
 // every saying in this language, for the script that deals a different one to each page (scripts/fx/clock.ts)
 const allSays = Object.fromEntries(Object.entries(sayings).map(([k, v]) => [k, tx(v, lang)]));
-const href = (slug: string) => {
+// the site is one page: a project in the work carousel opens there (data-open-work), the rest open where they live
+const href = (slug: string): { href: string; ext: boolean; name: string; work?: string } | null => {
   const p = projects.find((q) => q.slug === slug);
   if (!p) return null;
-  if (p.kind === "case" || p.blocks) return { href: url(`/${lang}/work/${p.slug}/`), ext: false, name: p.name };
-  return p.link ? { href: p.link.href, ext: true, name: p.name } : null;
+  if (reel.includes(p.slug)) return { href: "#work", work: p.slug, ext: false, name: p.name };
+  if (p.link) return { href: p.link.href, ext: true, name: p.name };
+  const l = p.links?.[0];
+  return l ? { href: l.href, ext: true, name: p.name } : null;
 };
 // discipline: the project that shows it
 const disciplines: [string, string][] = [
@@ -33,7 +38,7 @@ const disciplines: [string, string][] = [
   {cta && (
     <div class="foot__cta">
       <p>{t(lang, "cta.text")}</p>
-      <a class="foot__big" data-magnet href={url(`/${lang}/contact/`)}>{t(lang, "cta.button")}</a>
+      <a class="foot__big" data-magnet href="#contact">{t(lang, "cta.button")}</a>
       <a class="foot__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
   )}
@@ -44,34 +49,36 @@ const disciplines: [string, string][] = [
       <p>{t(lang, "hero.line")}</p>
     </div>
     <nav class="foot__col" aria-labelledby="foot-work">
-      <h2 id="foot-work"><a href={url(`/${lang}/work/`)}>{t(lang, "nav.work")}</a></h2>
-      <ul>{cases.map((p) => <li><a href={url(`/${lang}/work/${p.slug}/`)} data-load data-load-name={p.name}>{p.name}</a><span>{tx(p.roles, lang)}</span></li>)}</ul>
+      <h2 id="foot-work"><a href="#work">{t(lang, "nav.work")}</a></h2>
+      <ul>{reel.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean).map((p) => <li><a href="#work" data-open-work={p.slug}>{p.name}</a><span>{tx(p.roles, lang)}</span></li>)}</ul>
     </nav>
+    {lab.length > 0 && (
     <nav class="foot__col" aria-labelledby="foot-lab">
-      <h2 id="foot-lab"><a href={url(`/${lang}/work/#lab`)}>{t(lang, "nav.lab")}</a></h2>
-      <ul>{lab.map((p) => {
-        const l = href(p.slug);
-        return <li>{l ? <a href={l.href} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined} data-load={l.ext ? undefined : true} data-load-name={l.ext ? undefined : p.name}>{p.name}</a> : p.name}<span>{tx(p.roles, lang)}</span></li>;
-      })}</ul>
-    </nav>
+        <h2 id="foot-lab">{t(lang, "nav.lab")}</h2>
+        <ul>{lab.map((p) => {
+          const l = href(p.slug);
+          return <li>{l ? <a href={l.href} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined} data-open-work={l.work}>{p.name}</a> : p.name}<span>{tx(p.roles, lang)}</span></li>;
+        })}</ul>
+      </nav>
+    )}
     <nav class="foot__col" aria-labelledby="foot-disc">
       <h2 id="foot-disc">{t(lang, "about.k.disciplines")}</h2>
       <ul>{disciplines.map(([k, slug]) => {
         const l = href(slug);
-        return l && <li><a href={l.href} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined} data-load={l.ext ? undefined : true} data-load-name={l.ext ? undefined : l.name}>{t(lang, k)}</a><span>{l.name}</span></li>;
+        return l && <li><a href={l.href} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined} data-open-work={l.work}>{t(lang, k)}</a><span>{l.name}</span></li>;
       })}</ul>
     </nav>
     <nav class="foot__col" aria-labelledby="foot-contact">
-      <h2 id="foot-contact"><a href={url(`/${lang}/contact/`)}>{t(lang, "nav.contact")}</a></h2>
+      <h2 id="foot-contact"><a href="#contact">{t(lang, "nav.contact")}</a></h2>
       <ul>
         <li><a href={`mailto:${SITE.email}`}>{t(lang, "foot.email")}</a></li>
         <li><a href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
         <li><a href={SITE.instagram} rel="me noopener" target="_blank">Instagram</a></li>
         <li><a href={SITE.github} rel="me noopener" target="_blank">GitHub</a></li>
         <li><a href={SITE.youtube} rel="me noopener" target="_blank">YouTube</a></li>
-        <li><a href={url(`/${lang}/services/`)}>{t(lang, "nav.services")}</a></li>
-        <li><a href={url(`/${lang}/about/`)}>{t(lang, "nav.about")}</a></li>
-        <li><a href={url(`/${lang}/about/#faq`)}>{t(lang, "faq.title")}</a></li>
+        <li><a href="#services">{t(lang, "nav.services")}</a></li>
+        <li><a href="#about">{t(lang, "nav.about")}</a></li>
+        <li><a href="#faq">{t(lang, "faq.title")}</a></li>
       </ul>
     </nav>
   </div>

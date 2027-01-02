@@ -1,32 +1,34 @@
 ---
-// Home. One scroll, three moments:
+// Home: the whole site, one scroll.
 // 1. The cube, green resin on the slow green shader. "Click to meet me": each click (or hover) turns it into one
 //    of the things Igor loves, with his reason under it (boxing glove, chess king, brush, burger, plane); the
 //    click after the plane bursts it into points that settle into Igor's face (scripts/gl/face.ts).
 // 2. The story, in Igor's own lines, one short batch at a time: each settles in the middle of the screen and
 //    fades in, with a "keep scrolling" cue at the bottom. The face loosens into a faint cloud behind the text,
 //    and the buddy, floating on the right, adds asides (data/story.ts).
-// 3. The face again, with the buddy pointing to the work.
-// Only facts from data/story.ts and i18n.ts.
-import { SITE, media, url, type Lang } from "../config";
+// 3. Work (the carousel, components/Work.astro), Services (a glass object per service), About (his head in
+//    points with the facts around it), Good to know (a chat), Chess (a game against the computer, if you want one)
+//    and the form.
+// The menu's links glide to these sections. Only facts from the data files and i18n.ts.
+import { SITE, media, type Lang } from "../config";
 import { t, tx } from "../i18n";
-import { story, outro, type Aside } from "../data/story";
+import { story, type Aside } from "../data/story";
 import { projects as all } from "../data/projects";
-import { small, pic } from "../media";
-import Pic from "./Pic.astro";
-import Saying from "./Saying.astro";
-// four projects shown on the home page, client work first, each with its one real result (a review asked for
-// the work at a glance instead of one project at the end of the story); the rest is on the Work page
-const picks = ["farco", "number-one", "star", "sparx"].map((slug) => all.find((p) => p.slug === slug)!).filter(Boolean);
-const pickSizes = ["xl", "lg", "lg", "xl"];
+import Work from "./Work.astro";
+import Services from "./Services.astro";
+import About from "./About.astro";
+import Faq from "./Faq.astro";
+import Chess from "./Chess.astro";
+import Contact from "./Contact.astro";
+import Playbox from "./Playbox.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-// one aside, ready for the buddy: its text, and the link under it if it has one
+// one aside, ready for the buddy: its text, and the link under it if it has one (a project opens in the carousel)
 const say = (a: Aside) => {
   const p = a.slug ? all.find((x) => x.slug === a.slug) : null;
-  const href = p ? url(`/${lang}/work/${p.slug}/`) : a.page ? url(`/${lang}/${a.page}/`) : undefined;
-  return { text: tx(a.text, lang), mood: a.mood, href, label: a.label ? tx(a.label, lang) : p?.name };
+  const href = p ? "#work" : a.page ? `#${a.page}` : undefined;
+  return { text: tx(a.text, lang), mood: a.mood, href, work: p?.slug, label: a.label ? tx(a.label, lang) : p?.name };
 };
 // a line split into words; words in [brackets] become chips
 const words = (s: string) => {
@@ -73,8 +75,8 @@ const words = (s: string) => {
   </div>
   <div class="hx__foot">
     <p class="hx__who"><strong>{SITE.fullName}</strong><span>{t(lang, "hero.title")}, {t(lang, "city")}</span></p>
-    <a class="hx__skip" href="#picks">{t(lang, "hero.skip")}</a>
-    <a class="hx__see pill" href="#picks"><span>{t(lang, "hero.down")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v12M3 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+    <a class="hx__skip" href="#work">{t(lang, "hero.skip")}</a>
+    <a class="hx__see pill" href="#work"><span>{t(lang, "hero.down")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v12M3 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
     <a class="hx__down" href="#story">{t(lang, "hero.scroll")}<svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
 </section>
@@ -94,62 +96,37 @@ const words = (s: string) => {
   <p class="st__hint" aria-hidden="true"><span class="st__hint-n"><b>1</b>/{story.length}</span><span>{t(lang, "hero.keep")}</span><svg viewBox="0 0 12 16" width="12" height="16"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 </section>
 
-<Saying lang={lang} k="looking" />
-
-<section class="picks bento" id="picks" tabindex="-1" data-theme="dark" aria-labelledby="picks-title">
-  <header class="picks__head">
-    <h2 id="picks-title">{t(lang, "picks.title")}</h2>
-    <p>{t(lang, "picks.line")}</p>
-  </header>
-  <ul class="bento__grid">
-    {picks.map((p, i) => {
-      const cover = p.cover?.src;
-      return (
-        <li class={`card card--${pickSizes[i]}`} data-card data-fx={p.coverX ?? 0.5} data-fy={p.coverY ?? 0} style={`--fx:${p.coverX ?? 0.5};--fy:${p.coverY ?? 0}`}>
-          <a href={url(`/${lang}/work/${p.slug}/`)} data-load data-load-img={cover ? media(cover) : undefined} data-load-name={p.name} data-buddy-wow data-cursor={`${t(lang, "work.open")} ${p.name}`}>
-            <span class="card__media">
-              {cover && <span class="card__blur" style={`background-image:url(${small(cover)})`}></span>}
-              <span class="card__frame">
-                <span class="card__pic" style={`--ar:${cover ? pic(cover).ar.toFixed(3) : "1.6"}`}>
-                  {cover && <Pic class="card__img" src={cover} alt={tx(p.cover!.alt, lang)} sizes="(max-width: 699px) 100vw, 58vw" />}
-                  <canvas class="card__fx" aria-hidden="true"></canvas>
-                </span>
-              </span>
-              <span class="card__shine" aria-hidden="true"></span>
-            </span>
-            <span class="card__glass">
-              <span class="card__name">{p.name}</span>
-              <span class="card__what">{tx(p.where, lang)}</span>
-              {p.result && <span class="card__result">{tx(p.result, lang)}</span>}
-            </span>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
-  <p class="picks__all"><a class="pill" href={url(`/${lang}/work/`)}><span>{t(lang, "picks.all")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a></p>
-</section>
-
-<section class="endx" data-theme="dark" aria-label={SITE.fullName} data-aside={JSON.stringify([say(outro)])} data-aside-end>
-  <div class="endx__box">
-    <p class="endx__line">{t(lang, "end.line")}</p>
-    <p class="endx__ways">
-      <a class="endx__go pill" href={url(`/${lang}/work/`)}><span>{t(lang, "end.see")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
-      <a class="endx__go pill pill--glass" href={url(`/${lang}/contact/`)}><span>{t(lang, "cta.button")}</span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
-    </p>
-  </div>
-</section>
+<Work lang={lang} />
+<Services lang={lang} />
+<About lang={lang} />
+<Faq lang={lang} />
+<Chess lang={lang} />
+<Contact lang={lang} />
+<Playbox lang={lang} />
 
 <script>
   // runs on every visit of the home page (pages change without a reload, see scripts/page.ts)
   import { onPage } from "../scripts/page";
   import { home } from "../scripts/home";
-  import { cards, reveals } from "../scripts/work";
+  import { reel } from "../scripts/reel";
+  import { services } from "../scripts/services";
+  import { about } from "../scripts/about";
+  import { faqChat } from "../scripts/faq";
+  import { chess } from "../scripts/chess";
+  import { playbox } from "../scripts/playbox";
+  import { metal } from "../scripts/fx/metal";
+  import { onepage } from "../scripts/onepage";
   onPage((signal) => {
     if (!document.querySelector(".hx")) return;
     const off = home(signal);
-    cards(signal);
-    reveals(signal);
+    reel(signal);
+    services(signal);
+    about(signal);
+    faqChat(signal);
+    chess(signal);
+    playbox(signal);
+    metal(signal);
+    onepage(signal);
     return off;
   });
 </script>

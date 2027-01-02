@@ -52,12 +52,21 @@ export type Face = {
   burst: (x: number, y: number) => void;
   appear: () => void;
   setScatter: (k: number) => void;
+  /** 0: the hero's place (the bust on the bottom edge, as big as the screen allows); 1: About's (smaller, right of
+      the text column); it glides between the two */
+  setPlace: (k: number) => void;
   get on(): boolean;
 };
 
+/** Where the face stands in About, in screen pixels (shared with scripts/about.ts, which places the words around it). */
+export function aboutFrame(W: number, H: number, ar: number) {
+  const h = Math.min(H * 0.74, (W * 0.5) / ar), w = h * ar;
+  return { x: W * 0.66 - w / 2, y: H * 0.99 - h, w, h };
+}
+
 /** lift: how far above the bottom of the screen the bust stands (a phone keeps its words under it) */
 export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () => number } = {}): Face {
-  const none: Face = { ok: false, burst() {}, appear() {}, setScatter() {}, get on() { return false; } };
+  const none: Face = { ok: false, burst() {}, appear() {}, setScatter() {}, setPlace() {}, get on() { return false; } };
   const gl = context(canvas);
   const prog = gl && program(gl, VS, FS);
   if (!gl || !prog) return none;
@@ -73,6 +82,12 @@ export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () =
   let n = 0, homes = new Float32Array(0), cloud = new Float32Array(0), seeds = new Float32Array(0), depth = new Float32Array(0);
   let pos = new Float32Array(0), vel = new Float32Array(0);
   let W = 0, H = 0, ox = 0, oy = 0, fw = 0, fh = 0, imgAr = 1, turn = 0, turnTo = 0;
+  // the two places (hero, About) and how far between them
+  let A = { x: 0, y: 0, w: 1, h: 1 }, B = { x: 0, y: 0, w: 1, h: 1 }, place = 0, placeTo = 0;
+  const frame = () => {
+    const e = place * place * (3 - 2 * place);
+    ox = A.x + (B.x - A.x) * e; oy = A.y + (B.y - A.y) * e; fw = A.w + (B.w - A.w) * e; fh = A.h + (B.h - A.h) * e;
+  };
   let state: "off" | "on" = "off", pending: null | (() => void) = null;
   let alpha = 0, alphaTo = 0, scatter = 0, scatterTo = 0, born = 1, time = 0;
   let mx = -9999, my = -9999, running = false, last = 0;
@@ -92,6 +107,10 @@ export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () =
       fw = fh * imgAr;
     }
     ox = (W - fw) / 2; oy = room - fh;
+    A = { x: ox, y: oy, w: fw, h: fh };
+    // a phone has no About place (its About is a plain list)
+    B = W < 760 ? A : aboutFrame(W, H, imgAr);
+    frame();
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.u_res, W, H);
     gl.uniform1f(u.u_dpr, dpr);
@@ -120,6 +139,7 @@ export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () =
     alpha += (alphaTo - alpha) * Math.min(1, dt * 3.2);
     scatter += (scatterTo - scatter) * Math.min(1, dt * 2.6);
     born = Math.min(1, born + dt * 0.7);
+    if (place !== placeTo) { place += Math.sign(placeTo - place) * Math.min(Math.abs(placeTo - place), dt * 0.9); frame(); }
     turnTo = (mx > -9000 ? (mx / Math.max(1, W) - 0.5) * 1.6 : 0) + Math.sin(time * 0.22) * 0.35;
     turn += (turnTo - turn) * Math.min(1, dt * 1.8);
     if (reduceMotion) {
@@ -249,6 +269,11 @@ export function face(canvas: HTMLCanvasElement, src: string, opts: { lift?: () =
       state = "on"; alphaTo = 1; alpha = 0; born = 0.2;
       for (let i = 0; i < n; i++) { pos[i * 2] = cx(i); pos[i * 2 + 1] = cy(i); vel[i * 2] = vel[i * 2 + 1] = 0; }
       run();
+    },
+    setPlace(k) {
+      placeTo = Math.max(0, Math.min(1, k));
+      if (reduceMotion) { place = placeTo; if (n) frame(); }
+      if (state === "on") run();
     },
     setScatter(k) {
       scatterTo = Math.max(0, Math.min(1, k));

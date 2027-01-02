@@ -8,7 +8,8 @@
    - Story: short batches, each settling in the middle of the screen before it fades in word by word, and
      fading out before the next arrives. A "keep scrolling" cue (with the batch number) stays at the bottom and
      bounces when you stop. The face loosens into a faint cloud behind the text.
-   - End: the face pulls back together (or forms for the first time, if the cube was never burst).
+   - After the story the face stays a faint cloud behind the sections. In About it pulls back together, smaller and
+     right of the text, with the facts coming out around it (scripts/about.ts); a click there scatters it again.
    Reduced motion: the story is lit from the start, the face fades in without flying. */
 import { Jelly } from "./gl/jelly";
 import { face, type Face } from "./gl/face";
@@ -57,7 +58,10 @@ function hero(f: Face) {
   // the page only scrolls once the cube is burst (not with reduced motion, and not when coming back mid-page).
   // Clicking it 4 times is the fun way; scrolling, swiping up, a scroll key or an in-page link bursts it at once,
   // so nobody is ever stuck on the first screen.
-  const lock = !reduceMotion && scrollY < 40 && !location.hash;
+  // A reload or a step back lands where the visitor was (the browser puts the page back there a moment after this
+  // runs, when scrollY still reads 0): no hold then, or the page would come back mid-way and frozen.
+  const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+  const lock = !reduceMotion && scrollY < 40 && !location.hash && nav !== "reload" && nav !== "back_forward";
   if (lock) { document.documentElement.classList.add("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: true })); hx.classList.add("is-held"); }
   else hx.classList.add("is-free"); // the hero is not held: its name may show
 
@@ -71,7 +75,8 @@ function hero(f: Face) {
   };
   // a link clicked while the page is held (the skip link to the work): followed once the page is free
   let after: HTMLElement | null = null;
-  const explode = () => {
+  // byScroll: the burst came from a scroll or a swipe, not from the last click
+  const explode = (byScroll = false) => {
     burst = true;
     hx.classList.add("is-burst");
     if (why) { why.querySelector("b")!.textContent = ""; why.querySelector("span")!.textContent = stage.dataset.me || ""; pop(why); }
@@ -87,27 +92,67 @@ function hero(f: Face) {
       document.querySelector<HTMLElement>(".world")?.style.setProperty("--halo", "1");
     }, reduceMotion ? 0 : 160);
     // and now the page may scroll
-    setTimeout(() => {
+    const free = () => {
       if (signal.aborted) return;
       document.documentElement.classList.remove("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: false })); hx.classList.remove("is-held");
       if (after) {
         const el = after; after = null;
-        // stop just under the top bar, so the section's title shows
-        const bar = (document.querySelector<HTMLElement>(".top")?.offsetHeight ?? 0) + 8;
+        // a section starts at the top (its own padding clears the bar); anything else stops just under the top bar
+        const bar = el.matches("section") ? 0 : (document.querySelector<HTMLElement>(".top")?.offsetHeight ?? 0) + 8;
         dispatchEvent(new CustomEvent("scroll-go", { detail: { y: Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top - bar)), done: () => el.focus({ preventScroll: true }) } }));
       }
-    }, reduceMotion ? 0 : 900);
+    };
+    if (reduceMotion || !byScroll) setTimeout(free, reduceMotion ? 0 : 900);
+    else {
+      // a scroll burst it: the page stays held until the face has formed and that scroll has stopped, or the
+      // rest of the gesture (a trackpad keeps sending it for a second or two) would carry the page past the face.
+      // The next scroll then goes on down as usual.
+      const t0 = performance.now(); let last = t0;
+      const still = () => { last = performance.now(); };
+      addEventListener("wheel", still, { passive: true, signal });
+      addEventListener("touchmove", still, { passive: true, signal });
+      const wait = () => {
+        if (signal.aborted) return;
+        const now = performance.now();
+        // never longer than 2.6 seconds, even if the scroll keeps coming (someone scrolling again and again
+        // because nothing seems to happen must not be held): the story swallows the rest of a gesture anyway
+        if (now - t0 < 1800 || (now - last < 450 && now - t0 < 2600)) { setTimeout(wait, 100); return; }
+        removeEventListener("wheel", still); removeEventListener("touchmove", still);
+        free();
+      };
+      setTimeout(wait, 900);
+    }
     // the cube's canvas goes away for good, and its loop with it
     setTimeout(() => { canvas.style.display = "none"; }, 900);
   };
+  // the page is free: no hold any more (safe to call twice)
+  const release = () => {
+    if (!document.documentElement.classList.contains("is-locked") && !hx.classList.contains("is-held")) return;
+    document.documentElement.classList.remove("is-locked"); dispatchEvent(new CustomEvent("scroll-lock", { detail: false })); hx.classList.remove("is-held");
+  };
+  // the face gathered elsewhere (About) before the cube was burst: the hero quietly takes its after-burst look, and
+  // if the page was still held (it got there another way: the browser putting it back after a reload), it lets go
+  addEventListener("face-met", () => {
+    if (burst) return;
+    burst = true;
+    release();
+    hx.classList.add("is-burst", "is-face");
+    stage.disabled = true;
+    canvas.style.display = "none";
+    if (why) { why.querySelector("b")!.textContent = ""; why.querySelector("span")!.textContent = ""; }
+    document.querySelector(".world")?.classList.add("is-named");
+  }, { signal });
   // trying to move on before the burst: it bursts, and the page is free
   if (lock) {
-    const go = () => { if (!burst) explode(); };
-    addEventListener("wheel", (e) => { if (e.deltaY > 0) go(); }, { passive: true, signal });
+    // and if the page is moved away from the hero by anything else while held (the browser, a script), the hold
+    // ends at once: it only ever belongs to the first screen
+    addEventListener("scroll", () => { if (scrollY > innerHeight * 0.5 && document.documentElement.classList.contains("is-locked") && !burst) { burst = true; hx.classList.add("is-burst", "is-face"); stage.disabled = true; canvas.style.display = "none"; document.querySelector(".world")?.classList.add("is-named"); release(); } }, { passive: true, signal });
+    const go = (byScroll = false) => { if (!burst) explode(byScroll); };
+    addEventListener("wheel", (e) => { if (e.deltaY > 0) go(true); }, { passive: true, signal });
     let ty = 0, onCube = false;
     addEventListener("touchstart", (e) => { ty = e.touches[0]?.clientY ?? 0; onCube = !!(e.target as Element).closest?.(".hx__stage"); }, { passive: true, signal });
     // a swipe up anywhere but on the cube (dragging the cube spins it)
-    addEventListener("touchmove", (e) => { if (!onCube && ty - (e.touches[0]?.clientY ?? ty) > 24) go(); }, { passive: true, signal });
+    addEventListener("touchmove", (e) => { if (!onCube && ty - (e.touches[0]?.clientY ?? ty) > 24) go(true); }, { passive: true, signal });
     addEventListener("keydown", (e) => {
       if (!["ArrowDown", "PageDown", "End", " "].includes(e.key)) return;
       if (e.key === " " && (e.target as Element).closest?.("a, button, input, textarea, select")) return;
@@ -236,11 +281,15 @@ function story() {
     return null;
   };
 
-  let busy = false, idle = 0, settle = 0, touching = false;
+  let busy = false, idle = 0, settle = 0, touching = false, busyT = 0;
   const go = (i: number) => {
     if (signal.aborted) return; // a late timer from a page already left
     busy = true;
-    dispatchEvent(new CustomEvent("scroll-go", { detail: { y: spot(i), done: () => { busy = false; } } }));
+    // the glide says when it is done; if something cuts it off, it never says it, and the story would swallow every
+    // scroll from then on: so it counts as done after 1.5 seconds whatever happens
+    clearTimeout(busyT);
+    busyT = window.setTimeout(() => { busy = false; }, 1500);
+    dispatchEvent(new CustomEvent("scroll-go", { detail: { y: spot(i), done: () => { busy = false; clearTimeout(busyT); } } }));
   };
 
   // the wheel (computer, through the smooth scroll): a new gesture moves one line; the rest of the gesture,
@@ -354,27 +403,34 @@ function story() {
 function scroll(f: Face) {
   const w = document.querySelector<HTMLElement>(".world");
   const hx = document.querySelector<HTMLElement>(".hx");
-  const end = document.querySelector<HTMLElement>(".endx");
-  if (!w || !hx || !end) return;
+  const ab = document.querySelector<HTMLElement>("#about");
+  if (!w || !hx) return;
   const set = () => {
     const h = hx.offsetHeight;
     const out = clamp((scrollY - h * 0.2) / (h * 0.6), 0, 1);
-    const r = end.getBoundingClientRect();
-    const back = clamp((innerHeight - r.top) / (innerHeight * 0.75), 0, 1);
+    // About (on a computer): the face pulls back together, smaller and right of the text, while it is on screen
+    const r = ab?.classList.contains("is-live") ? ab.getBoundingClientRect() : undefined;
+    const inAb = r ? clamp((innerHeight - r.top) / (innerHeight * 0.7), 0, 1) * clamp(r.bottom / (innerHeight * 0.7), 0, 1) : 0;
+    // the face gathers for About: if the cube was never burst (a visit that started mid-page), the hero takes its
+    // after-burst look too, so the way back up shows the face and the name, not the cube in front of the face
+    if (inAb > 0.01 && !f.on) { f.appear(); dispatchEvent(new CustomEvent("face-met")); }
+    f.setPlace(r && r.top < innerHeight * 1.2 && r.bottom > -innerHeight * 0.2 ? 1 : 0);
+    const spread = out * (1 - inAb);
     hx.style.setProperty("--out", clamp(scrollY / (h * 0.8), 0, 1).toFixed(3));
     w.style.setProperty("--out", clamp(scrollY / (h * 0.8), 0, 1).toFixed(3));
-    // the shader darkens behind the story, and comes back for the end
-    const veil = out * (1 - back);
-    w.style.setProperty("--veil", (veil * veil * (3 - 2 * veil) * 0.6).toFixed(3));
-    w.querySelector("canvas")?.toggleAttribute("data-dim", veil > 0.98);
-    w.style.setProperty("--photo", (1 - veil * 0.75).toFixed(3));
-    f.setScatter(out * (1 - back));
-    w.style.setProperty("--halo", f.on ? (1 - out * (1 - back)).toFixed(3) : "0");
-    if (!f.on && back > 0.4) f.appear();
+    // the shader darkens behind the story and stays dark under the sections
+    w.style.setProperty("--veil", (out * out * (3 - 2 * out) * 0.6).toFixed(3));
+    w.querySelector("canvas")?.toggleAttribute("data-dim", out > 0.98);
+    w.style.setProperty("--photo", (1 - out * 0.75).toFixed(3));
+    f.setScatter(spread);
+    w.style.setProperty("--halo", f.on ? (1 - out).toFixed(3) : "0");
+    w.classList.toggle("is-about", inAb > 0.5);
   };
   addEventListener("scroll", set, { passive: true, signal });
   addEventListener("resize", set, { signal });
   set();
+  // About asks for the face to be scattered from a point (a click on it); it pulls itself back together
+  addEventListener("face-poke", (e) => { const d = (e as CustomEvent<{ x: number; y: number }>).detail; f.burst(d.x, d.y); }, { signal });
 }
 
 export function home(sig: AbortSignal) {
@@ -385,7 +441,7 @@ export function home(sig: AbortSignal) {
   const lift = phone && hx && who ? () => hx.offsetHeight - who.offsetTop + 14 : undefined;
   const f = canvas ? face(canvas, canvas.dataset.face || "", { lift }) : null;
   if (!f || !f.ok) document.querySelector(".world")?.classList.add("no-face");
-  const ff = f && f.ok ? f : ({ ok: false, burst() {}, appear() {}, setScatter() {}, on: true } as unknown as Face);
+  const ff = f && f.ok ? f : ({ ok: false, burst() {}, appear() {}, setScatter() {}, setPlace() {}, on: true } as unknown as Face);
   hero(ff);
   story();
   scroll(ff);

@@ -2,6 +2,7 @@
 import "../styles/base.css";
 import "../styles/site.css";
 import "../styles/play.css";
+import "../styles/one.css";
 import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -18,9 +19,9 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  footer?: boolean | "plain"; // "plain": only the last line, without the call to send a brief
+  footer?: boolean | "plain"; // "plain" (the default: the form is right above it): only the map and the last line, without the call to send a brief
 }
-const { lang, path, title, description = t(lang, "meta.home"), image, footer = true, buddy = [] } = Astro.props;
+const { lang, path, title, description = t(lang, "meta.home"), image, footer = "plain", buddy = [] } = Astro.props;
 // Who this site is about, for search engines (home and About only)
 const person = {
   "@context": "https://schema.org", "@type": "Person",
@@ -37,8 +38,9 @@ const canonical = new URL(url(`/${lang}${path}`), Astro.site).href;
 // what the buddy says on this page: tips for the page first, then true things about Igor (data/buddy.ts)
 const say = (b: BuddyLine) => {
   const p = b.slug ? projects.find((q) => q.slug === b.slug) : null;
-  const href = p ? url(`/${lang}/work/${p.slug}/`) : b.page ? url(`/${lang}/${b.page}/`) : b.hash ? `#${b.hash}` : undefined;
-  return { text: tx(b.text, lang), mood: b.mood, href, label: b.label ? tx(b.label, lang) : p?.name };
+  // the site is one page: a project opens in the work carousel, a page is its section
+  const href = p ? "#work" : b.page ? `#${b.page}` : b.hash ? `#${b.hash}` : undefined;
+  return { text: tx(b.text, lang), mood: b.mood, href, work: p?.slug, label: b.label ? tx(b.label, lang) : p?.name };
 };
 const key = path === "/work/" ? "work" : path.startsWith("/work/") ? "case" : (path.replaceAll("/", "") as keyof typeof tips);
 const buddyLines = { tips: [...buddy, ...(tips[key] || []).map(say)], fun: fun.map(say) };

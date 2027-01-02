@@ -1,0 +1,34 @@
+---
+// Chess, on the home page (scripts/chess.ts): an invite to a game against the computer (Stockfish, in Igor's 3D
+// chess, public/play/chess/). Beside it, the real 3D board turning slowly (the game's ?preview mode: nothing to
+// click, no engine), loaded only when the section comes near. Saying yes opens the board right here in the page,
+// with the site's background behind it. Beat it and the page congratulates you.
+// Good to know's chess question leads here too.
+import { url, type Lang } from "../config";
+import { t } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const play = `<svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>`;
+---
+<section class="ch" id="play" tabindex="-1" data-theme="dark" data-chess data-src={url("/play/chess/index.html") + "?embed"} aria-labelledby="ch-title">
+  <div class="ch__invite">
+    <div class="ch__text">
+      <h2 id="ch-title" class="ch__h">{t(lang, "play.title")}</h2>
+      <p class="ch__lead">{t(lang, "like.2.r")} {t(lang, "faq.chess.a")}</p>
+    </div>
+    <button class="ch__show" type="button" data-chess-start data-preview={url("/play/chess/index.html") + "?embed&preview"} data-cursor={t(lang, "faq.chess.play")} aria-label={t(lang, "faq.chess.play")}><span class="ch__frame-s" data-preview-frame></span></button>
+    <button class="pill ch__go" type="button" data-chess-start><span>{t(lang, "faq.chess.play")}</span><i aria-hidden="true" set:html={play}></i></button>
+  </div>
+  <div class="ch__board" data-board hidden>
+    <div class="ch__frame" data-frame></div>
+    <button class="ch__stop" type="button" data-chess-stop><span>{t(lang, "play.stop")}</span></button>
+  </div>
+  <div class="ch__win" data-win hidden role="status">
+    <canvas class="ch__confetti" aria-hidden="true"></canvas>
+    <div class="ch__wincard glass">
+      <p class="ch__wint">{t(lang, "play.win.t")}</p>
+      <p class="ch__winr">{t(lang, "play.win.r")}</p>
+      <button class="pill" type="button" data-win-close><span>{t(lang, "play.win.ok")}</span><i aria-hidden="true" set:html={play}></i></button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+// An old address of the site, kept so links and search results still land somewhere: the site is one page now.
+// It sends the visitor to the right place on the home page (a section, or a project opened in the work carousel),
+// keeping what was asked in the address (?topic=... for the form). Search engines are told the home page is the page.
+import { url, type Lang } from "../config";
+interface Props { lang: Lang; hash: string; project?: string; title: string }
+const { lang, hash, project, title } = Astro.props;
+const home = url(`/${lang}/`);
+const to = `${home}${project ? `?p=${project}` : ""}#${hash}`;
+const canonical = new URL(home, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href={canonical}>
+  <meta http-equiv="refresh" content={`0; url=${to}`}>
+  <title>{title}</title>
+  <script is:inline define:vars={{ home, hash, project }}>
+    var q = new URLSearchParams(location.search);
+    if (project) q.set("p", project);
+    var s = q.toString();
+    location.replace(home + (s ? "?" + s : "") + "#" + hash);
+  </script>
+</head>
+<body><a href={to}>{title}</a></body>
+</html>

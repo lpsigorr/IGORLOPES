@@ -1,50 +1,9 @@
 ---
-// Contact: the brief form (sent through Formspree, see SITE.formEndpoint), and the email address.
-// Coming from a service card (?topic=...), the matching topic is already picked.
-import Base from "../../../layouts/Base.astro";
-import World from "../../../components/World.astro";
-import Saying from "../../../components/Saying.astro";
-import { SITE, type Lang } from "../../../config";
+// The site is one page now: this old address forwards to the form (a ?topic=... in the address still picks the topic) on the home page (components/Forward.astro).
+import Forward from "../../../components/Forward.astro";
 import { langPaths, t } from "../../../i18n";
+import { type Lang } from "../../../config";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const topics = ["web", "design", "film", "objects", "full", "unsure"] as const;
 ---
-<Base lang={lang} path="/contact/" title={t(lang, "contact.title")} description={t(lang, "contact.lead")} footer="plain">
-  <World />
-  <section class="ct" data-theme="dark" aria-labelledby="ct-title">
-    <div class="ct__aside">
-      <h1 id="ct-title">{t(lang, "contact.title")}</h1>
-      <p class="ct__lead">{t(lang, "contact.lead")}</p>
-      <p class="ct__mail">{t(lang, "contact.or")}<br><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
-      <p class="ct__who">{SITE.fullName}<br>{t(lang, "hero.title")}, {t(lang, "city")}</p>
-    </div>
-    <form class="ct__form" method="post" action={SITE.formEndpoint || undefined} data-endpoint={SITE.formEndpoint}
-      data-sending={t(lang, "status.sending")} data-ok={t(lang, "status.ok")} data-error={t(lang, "status.error")} data-notready={t(lang, "status.notready")}>
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
-      <div class="ff"><label for="f-name">{t(lang, "f.name")}</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-      <div class="ff"><label for="f-email">{t(lang, "f.email")}</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-      <div class="ff"><label for="f-company">{t(lang, "f.company")}</label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
-      <div class="ff"><label for="f-topic">{t(lang, "f.topic")}</label>
-        <select id="f-topic" name="topic">
-          {topics.map((k) => <option data-k={k}>{t(lang, `f.topic.${k}` as any)}</option>)}
-        </select>
-      </div>
-      <div class="ff"><label for="f-message">{t(lang, "f.message")}</label><textarea id="f-message" name="message" required></textarea></div>
-      <button class="form__send" data-widen="parent" data-magnet type="submit">{t(lang, "f.send")}</button>
-      <p class="form__status" data-status role="status" aria-live="polite"></p>
-      <p class="form__note">{t(lang, "f.privacy")}</p>
-    </form>
-  </section>
-  <Saying lang={lang} k="wrong" />
-  <script>
-    // coming from a service card: pick its topic (on every visit: pages change without a reload)
-    import { onPage } from "../../../scripts/page";
-    onPage(() => {
-      const k = new URLSearchParams(location.search).get("topic");
-      const sel = document.getElementById("f-topic") as HTMLSelectElement | null;
-      const o = k && sel ? [...sel.options].find((x) => x.dataset.k === k) : null;
-      if (o && sel) sel.value = o.value;
-    });
-  </script>
-</Base>
+<Forward lang={lang} hash="contact" title={t(lang, "nav.contact")} />

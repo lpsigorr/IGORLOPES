@@ -66,19 +66,21 @@ addEventListener("scroll-go", (e) => {
 });
 // the home page may already be holding the scroll (see "scroll-lock" below)
 if (lenis && document.documentElement.classList.contains("is-locked")) lenis.stop();
-function anchors() {
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href") || "";
-      if (id.length < 2) return;
-      const el = document.querySelector<HTMLElement>(id);
-      if (!el) return;
-      e.preventDefault();
-      if (lenis) lenis.scrollTo(el);
-      else el.scrollIntoView({ behavior: prefersStill ? "auto" : "smooth" });
-      el.focus({ preventScroll: true });
-    });
-  });
+function anchors(signal: AbortSignal) {
+  // one listener for the whole page, so links added later (the chat's, the work details') glide too
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
+    if (!a || e.defaultPrevented) return;
+    const id = a.getAttribute("href") || "";
+    if (id.length < 2) return;
+    const el = document.querySelector<HTMLElement>(id);
+    if (!el) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(el);
+    else el.scrollIntoView({ behavior: prefersStill ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+    try { history.replaceState(history.state, "", id); } catch { /* fine */ }
+  }, { signal });
 }
 
 /* ---------- sequences ---------- */
@@ -593,7 +595,7 @@ function pageInit(signal: AbortSignal) {
   wideners = Array.from(document.querySelectorAll<HTMLElement>("[data-widen]"));
   themed = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]")).filter((el) => el !== root);
   curTheme = null; curBg = ""; curBare = null; lastY = -1; v = 0; lastV = lastAv = "";
-  anchors();
+  anchors(signal);
   previews();
   const offVideos = videos(), offReveals = revealOnce(), offMenu = menu(signal);
   contactForm();

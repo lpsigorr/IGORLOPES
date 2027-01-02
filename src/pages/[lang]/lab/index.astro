@@ -1,19 +1,9 @@
 ---
-// The Lab now lives at the bottom of the Work page. This old address sends visitors there.
-import { url, type Lang } from "../../../config";
-import { langPaths } from "../../../i18n";
+// The site is one page now: this old address forwards to the work carousel on the home page (components/Forward.astro).
+import Forward from "../../../components/Forward.astro";
+import { langPaths, t } from "../../../i18n";
+import { type Lang } from "../../../config";
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const to = url(`/${lang}/work/#lab`);
-const canonical = new URL(url(`/${lang}/work/`), Astro.site).href; // where search engines should send this old address
 ---
-<!doctype html>
-<html lang={lang}>
-<head>
-  <meta charset="utf-8">
-  <link rel="canonical" href={canonical}>
-  <meta http-equiv="refresh" content={`0; url=${to}`}>
-  <title>Lab</title>
-</head>
-<body><a href={to}>Lab</a></body>
-</html>
+<Forward lang={lang} hash="work" title={t(lang, "nav.work")} />

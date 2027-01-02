@@ -29,7 +29,8 @@ uniform vec3 uEnvHigh;
 uniform float uFloor;
 uniform float uNotch;
 uniform float uIce; // 0: soft jelly (the buddy), 1: clear resin, like a block of ice (the home cube)
-uniform float uShapeA; // the shape it comes from and the one it turns into (0 cube, 1 glove, 2 king, 3 brush, 4 burger, 5 plane)
+uniform float uShapeA; // the shape it comes from and the one it turns into (0 cube, 1 glove, 2 king, 3 brush, 4 burger, 5 plane,
+                       // and for the services: 6 code window, 7 play button, 8 microchip)
 uniform float uShapeB;
 uniform float uBlend;  // 0: shape A, 1: shape B
 uniform float uCore;   // 0..1: the liquid core inside the glass (the hero cube only)
@@ -146,6 +147,41 @@ float plane(vec3 p) {
   d = smin(d, sdRoundBox(f, vec3(0.095, 0.15, 0.014), 0.012), 0.03);
   return d;
 }
+// a code window, facing you: a rounded pane, three dots in its corner and </> standing out of it
+float codeWindow(vec3 p) {
+  float d = sdRoundBox(p, vec3(0.64, 0.47, 0.07), 0.07);
+  vec3 f = p - vec3(0.0, -0.05, 0.085);
+  float g = sdCap(f, vec3(-0.34, 0.0, 0.0), vec3(-0.19, 0.14, 0.0), 0.04);
+  g = min(g, sdCap(f, vec3(-0.34, 0.0, 0.0), vec3(-0.19, -0.14, 0.0), 0.04));
+  g = min(g, sdCap(f, vec3(-0.06, -0.17, 0.0), vec3(0.07, 0.17, 0.0), 0.04));
+  g = min(g, sdCap(f, vec3(0.34, 0.0, 0.0), vec3(0.19, 0.14, 0.0), 0.04));
+  g = min(g, sdCap(f, vec3(0.34, 0.0, 0.0), vec3(0.19, -0.14, 0.0), 0.04));
+  vec3 q = p - vec3(-0.44, 0.33, 0.075);
+  q.x -= clamp(floor(q.x / 0.11 + 0.5), 0.0, 2.0) * 0.11;
+  g = min(g, length(q) - 0.032);
+  return smin(d, g, 0.03);
+}
+// a play button: the triangle pointing right, standing inside a ring
+float playButton(vec3 p) {
+  vec3 t = vec3(-p.y, p.x - 0.06, p.z);
+  vec3 q = abs(t);
+  float tri = max(q.z - 0.11, max(q.x * 0.866025 + t.y * 0.5, -t.y) - 0.19) - 0.06;
+  float ring = sdTorus(p.xzy, 0.64, 0.075);
+  return smin(tri, ring, 0.02);
+}
+// a microchip: the flat square with its pins on every side and the die raised in the middle
+float chip(vec3 p) {
+  float d = sdRoundBox(p, vec3(0.46, 0.46, 0.07), 0.06);
+  d = smin(d, sdRoundBox(p - vec3(0.0, 0.0, 0.08), vec3(0.27, 0.27, 0.035), 0.035), 0.03);
+  vec3 q = vec3(abs(p.x), p.y, p.z);
+  q.y -= clamp(floor((q.y + 0.3) / 0.2 + 0.5), 0.0, 3.0) * 0.2 - 0.3;
+  float pins = sdRoundBox(q - vec3(0.58, 0.0, 0.0), vec3(0.1, 0.032, 0.028), 0.018);
+  vec3 r = vec3(p.x, abs(p.y), p.z);
+  r.x -= clamp(floor((r.x + 0.3) / 0.2 + 0.5), 0.0, 3.0) * 0.2 - 0.3;
+  pins = min(pins, sdRoundBox(r - vec3(0.0, 0.58, 0.0), vec3(0.032, 0.1, 0.028), 0.018));
+  d = min(d, pins);
+  return min(d, length(p - vec3(-0.17, 0.17, 0.125)) - 0.04);
+}
 float shape(float id, vec3 p) {
   // far from it: the sphere around it is a safe step (and much cheaper)
   if (id > 0.5) { float s = length(p) - 0.95; if (s > 0.25) return s; }
@@ -154,7 +190,10 @@ float shape(float id, vec3 p) {
   if (id < 2.5) return king(p * 1.1) / 1.1;
   if (id < 3.5) return brush(p / 1.12) * 1.12;
   if (id < 4.5) return burger(p / 1.08) * 1.08;
-  return plane(p / 1.16) * 1.16;
+  if (id < 5.5) return plane(p / 1.16) * 1.16;
+  if (id < 6.5) return codeWindow(p / 1.05) * 1.05;
+  if (id < 7.5) return playButton(p / 1.05) * 1.05;
+  return chip(p / 1.1) * 1.1;
 }
 
 // a point of the scene in the jelly's own space (turned, squashed, shivering)
