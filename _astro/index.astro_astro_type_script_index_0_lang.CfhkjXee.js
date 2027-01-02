@@ -1,1 +1,0 @@
-import{t as e}from"./page.Cin-0q4k.js";e(()=>{let e=new URLSearchParams(location.search).get(`topic`),t=document.getElementById(`f-topic`),n=e&&t?[...t.options].find(t=>t.dataset.k===e):null;n&&t&&(t.value=n.value)});

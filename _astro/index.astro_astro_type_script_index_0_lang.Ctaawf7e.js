@@ -1,1 +1,0 @@
-import{t as e}from"./page.Cin-0q4k.js";import{r as t}from"./work.DQuckvV7.js";e(e=>{document.querySelector(`section.ls#lab`)&&t(e)});
